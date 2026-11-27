@@ -8,6 +8,19 @@ import { BodyColor, ClearFinishMode, RimColor } from '../data/colors';
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
 const renderCache = new Map<string, string>();
+const maskCache = new Map<
+  string,
+  { bodyAlpha: Float32Array; decalAlpha: Float32Array; valleyMask: Float32Array }
+>();
+
+interface SemanticBodyMask {
+  bodyAlpha: Float32Array;
+  diffuseShade: Float32Array;
+  clearSpec: Float32Array;
+  emblemOnLight: Float32Array;
+}
+
+const semanticMaskCache = new Map<string, SemanticBodyMask>();
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   const cached = imageCache.get(src);
@@ -36,6 +49,19 @@ function hexToRgb(hex: string): [number, number, number] {
       : clean;
   const num = parseInt(full, 16);
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function clamp255(v: number): number {
+  return v < 0 ? 0 : v > 255 ? 255 : v;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
 }
 
 function ellipseNormDist(nx: number, ny: number, e: WheelEllipse): number {
@@ -73,31 +99,119 @@ function getZoneMaskAlpha(nx: number, ny: number, zone: WheelZone): number {
   return alpha;
 }
 
-function clamp255(v: number): number {
-  return v < 0 ? 0 : v > 255 ? 255 : v;
+/**
+ * O(N) fast box filter using a 2D summed-area table (integral image).
+ */
+function boxFilterFloat(
+  src: Float32Array,
+  w: number,
+  h: number,
+  radius: number
+): Float32Array {
+  const sat = new Float64Array((w + 1) * (h + 1));
+  const stride = w + 1;
+
+  for (let y = 0; y < h; y++) {
+    let rowSum = 0;
+    const srcRow = y * w;
+    const satRow = (y + 1) * stride;
+    const satPrev = y * stride;
+    for (let x = 0; x < w; x++) {
+      rowSum += src[srcRow + x];
+      sat[satRow + x + 1] = sat[satPrev + x + 1] + rowSum;
+    }
+  }
+
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(h - 1, y + radius);
+    const r0 = y0 * stride;
+    const r1 = (y1 + 1) * stride;
+    const outRow = y * w;
+
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(w - 1, x + radius);
+      const count = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const sum =
+        sat[r1 + x1 + 1] - sat[r0 + x1 + 1] - sat[r1 + x0] + sat[r0 + x0];
+      out[outRow + x] = sum / count;
+    }
+  }
+  return out;
 }
 
 /**
- * Rasterizes the bike's explicit painted body panel polygons into a softly feathered
- * alpha mask canvas, punching out headlights, turn signals, and wheels so that seats,
- * mirrors, exhausts, engines, floorboards, tires, and shadows NEVER change color.
+ * Edge-preserving Guided Filter (He et al.): snaps polygon masks tightly onto
+ * real motorcycle panel boundaries, nat/seams, glass visors, and silhouettes.
  */
-function buildBodyMaskData(
+function guidedFilterMask(
+  guide: Float32Array,
+  inputMask: Float32Array,
+  w: number,
+  h: number,
+  radius: number,
+  eps: number
+): Float32Array {
+  const n = w * h;
+  const Ip = new Float32Array(n);
+  const II = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const g = guide[i];
+    Ip[i] = g * inputMask[i];
+    II[i] = g * g;
+  }
+
+  const meanI = boxFilterFloat(guide, w, h, radius);
+  const meanP = boxFilterFloat(inputMask, w, h, radius);
+  const meanIp = boxFilterFloat(Ip, w, h, radius);
+  const meanII = boxFilterFloat(II, w, h, radius);
+
+  const a = new Float32Array(n);
+  const b = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const covIp = meanIp[i] - meanI[i] * meanP[i];
+    const varI = meanII[i] - meanI[i] * meanI[i];
+    const ai = covIp / (varI + eps);
+    a[i] = ai;
+    b[i] = meanP[i] - ai * meanI[i];
+  }
+
+  const meanA = boxFilterFloat(a, w, h, radius);
+  const meanB = boxFilterFloat(b, w, h, radius);
+
+  const q = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    q[i] = clamp01(meanA[i] * guide[i] + meanB[i]);
+  }
+  return q;
+}
+
+/**
+ * Builds cached, edge-snapped body mask, panel-seam/nat valley map, AND
+ * top-layer emblem/logo/sticker preservation mask for a bike image.
+ */
+function buildPrecisionMasks(
+  maskKey: string,
   visual: BikeVisualTemplate,
+  origData: Uint8ClampedArray,
   w: number,
   h: number
-): Uint8ClampedArray | null {
+): { bodyAlpha: Float32Array; decalAlpha: Float32Array; valleyMask: Float32Array } | null {
+  const cached = maskCache.get(maskKey);
+  if (cached) return cached;
+
   if (!visual.bodyPolygons || visual.bodyPolygons.length === 0) return null;
 
+  // 1. Crisp vector polygon mask (NO heavy blur — anti-aliased edges only)
   const maskCanvas = document.createElement('canvas');
   maskCanvas.width = w;
   maskCanvas.height = h;
   const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
   if (!mctx) return null;
 
-  // Draw painted body panel polygons with subtle anti-aliased edge feathering
   mctx.save();
-  mctx.filter = `blur(${Math.max(1.5, Math.round(w * 0.0022))}px)`;
   mctx.fillStyle = '#FFFFFF';
   for (const poly of visual.bodyPolygons) {
     if (poly.length < 3) continue;
@@ -111,10 +225,10 @@ function buildBodyMaskData(
   }
   mctx.restore();
 
-  // Punch out headlight glass, turn signal lenses, and wheels/tires
+  // Punch out headlights, turn signals, smoked visors & wheels/tires cleanly
   mctx.save();
   mctx.globalCompositeOperation = 'destination-out';
-  mctx.filter = `blur(${Math.max(1.5, Math.round(w * 0.002))}px)`;
+  mctx.filter = `blur(${Math.max(1, Math.round(w * 0.001))}px)`;
   mctx.fillStyle = '#000000';
 
   if (visual.bodyExcludes) {
@@ -133,29 +247,329 @@ function buildBodyMaskData(
     }
   }
 
-  // Always punch out tire & rim circles (leaving fender top intact)
+  // Protect wheel rims & brake discs without clipping painted front fenders
+  const wheelRxScale = visual.useDiffMask ? 0.76 : 1.04;
+  const wheelRyScale = visual.useDiffMask ? 0.76 : 1.04;
   for (const wheel of [visual.frontWheel, visual.rearWheel]) {
     const o = wheel.outer;
     mctx.beginPath();
     mctx.ellipse(
       o.cx * w,
-      (o.cy + o.ry * 0.1) * h,
-      o.rx * 1.24 * w,
-      o.ry * 1.18 * h,
+      (o.cy + o.ry * 0.08) * h,
+      o.rx * wheelRxScale * w,
+      o.ry * wheelRyScale * h,
       0,
       0,
       Math.PI * 2
     );
     mctx.fill();
   }
-
   mctx.restore();
-  return mctx.getImageData(0, 0, w, h).data;
+
+  const rawPoly = mctx.getImageData(0, 0, w, h).data;
+  const n = w * h;
+
+  const guide = new Float32Array(n);
+  const polyFloat = new Float32Array(n);
+  const lumArr = new Float32Array(n);
+  const chromaArr = new Float32Array(n);
+  const minCArr = new Float32Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const p = i * 4;
+    const r = origData[p];
+    const g = origData[p + 1];
+    const b = origData[p + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const minC = Math.min(r, g, b);
+    const maxC = Math.max(r, g, b);
+    lumArr[i] = lum;
+    guide[i] = lum / 255;
+    chromaArr[i] = maxC - minC;
+    minCArr[i] = minC;
+    polyFloat[i] = rawPoly[p + 3] / 255;
+  }
+
+  // 2. Edge-snapping Guided Filter: snaps mask borders onto real image contours
+  const guideRadius = Math.max(4, Math.round(w * 0.005));
+  const snapped = guidedFilterMask(guide, polyFloat, w, h, guideRadius, 0.0022);
+
+  // 3. Multi-scale neighborhood means for panel seam (nat) & emblem/sticker extraction
+  const smallR = Math.max(2, Math.round(w * 0.002));
+  const emblemR = Math.max(7, Math.round(w * 0.0085));
+  const meanSmall = boxFilterFloat(lumArr, w, h, smallR);
+  const meanLarge = boxFilterFloat(lumArr, w, h, emblemR);
+
+  // Pre-build quick lookup for optional explicit emblem boxes (extra sensitivity)
+  const boxes = visual.emblemBoxes ?? [];
+
+  const bodyAlpha = new Float32Array(n);
+  const rawDecal = new Float32Array(n);
+  const valleyMask = new Float32Array(n);
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      const s = snapped[i];
+      if (s <= 0.03 && polyFloat[i] <= 0.03) continue;
+
+      const lum = lumArr[i];
+      const chroma = chromaArr[i];
+      const minC = minCArr[i];
+
+      // Hard studio background & clear glass/white-highlight cutoff (zero outer bleed)
+      if (minC > 224 && chroma < 16) continue;
+      if (lum > 230) continue;
+
+      // Crisp edge-snapped alpha (tight S-curve eliminates foggy polygon halo)
+      let alpha = smoothstep(0.16, 0.84, s);
+      // Constrain guided expansion so it never spills far beyond polygon safety margin
+      if (polyFloat[i] === 0 && alpha < 0.45) alpha = 0;
+
+      // Smooth anti-aliased boundary against bright white studio background
+      const bgGuard = minC > 198 ? smoothstep(224, 198, minC) : 1.0;
+      // Preserve deep black crevices / nat / panel seams sharply
+      const darkSeamGuard = lum < 20 ? 0.06 + 0.94 * smoothstep(7, 20, lum) : 1.0;
+
+      // Local dark valley = physical panel gap (nat), vent slot, or bolt recess
+      const valleyDepth = meanSmall[i] - lum;
+      const valley =
+        lum < 34 && valleyDepth > 10 ? smoothstep(10, 26, valleyDepth) : 0;
+      valleyMask[i] = valley;
+
+      alpha *= bgGuard * darkSeamGuard * (1 - valley * 0.62);
+      bodyAlpha[i] = alpha;
+
+      // === TOP-LAYER EMBLEM, LOGO, LETTERING & STICKER DETECTOR ===
+      if (alpha > 0.05) {
+        // (A) Colored stickers, striping, reflectors, logos (e.g. red Supra X stripe, green ZX-25R, blue Vespa shield)
+        const colorDecal = smoothstep(16, 30, chroma);
+
+        // (B) Sharp bright-over-dark 3D chrome/silver/white emblems & model lettering
+        // Broad smooth panel reflections have small (lum - meanLarge); crisp text/emblems jump sharply!
+        const nx = x / w;
+        let inEmblemBox = false;
+        for (let b = 0; b < boxes.length; b++) {
+          const box = boxes[b];
+          if (nx >= box[0] && nx <= box[2] && ny >= box[1] && ny <= box[3]) {
+            inEmblemBox = true;
+            break;
+          }
+        }
+
+        const highPass = lum - meanLarge[i];
+        const microPeak = lum - meanSmall[i];
+        let chromeEmblem = 0;
+
+        if (inEmblemBox) {
+          // Higher precision sensitivity inside known emblem/badge areas
+          const pScore = smoothstep(12, 28, highPass);
+          const lScore = smoothstep(64, 96, lum);
+          chromeEmblem = pScore * lScore;
+        } else if (meanLarge[i] < 138 && lum > 92) {
+          // Global automatic detector for sharp silver/white logos & lettering on ANY motorcycle
+          const pScore = smoothstep(26, 48, highPass);
+          const sharpConfirm =
+            highPass > 42 ? 1.0 : smoothstep(4, 16, microPeak + highPass * 0.25);
+          chromeEmblem = pScore * sharpConfirm;
+        }
+
+        // Ultra-bright pure chrome/white specular badge core
+        const pureChrome =
+          lum > 186 && meanLarge[i] < 135 ? smoothstep(186, 212, lum) : 0;
+
+        rawDecal[i] = Math.max(colorDecal, chromeEmblem, pureChrome);
+      }
+    }
+  }
+
+  // 4. 1px anti-aliased halo dilation on detected emblems/stickers so letter edges stay razor-clean
+  const decalAlpha = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) {
+    const row = y * w;
+    for (let x = 1; x < w - 1; x++) {
+      const i = row + x;
+      const center = rawDecal[i];
+      if (center >= 0.98) {
+        decalAlpha[i] = 1;
+        continue;
+      }
+      const maxNb = Math.max(
+        rawDecal[i - 1],
+        rawDecal[i + 1],
+        rawDecal[i - w],
+        rawDecal[i + w]
+      );
+      decalAlpha[i] = Math.max(center, maxNb * 0.62);
+    }
+  }
+
+  if (maskCache.size > 16) {
+    const firstKey = maskCache.keys().next().value;
+    if (firstKey) maskCache.delete(firstKey);
+  }
+  const result = { bodyAlpha, decalAlpha, valleyMask };
+  maskCache.set(maskKey, result);
+  return result;
 }
 
 /**
- * Dual-Zone Super HD Renderer: paints ONLY painted body panels (strictly protecting
- * seat/jok, headlights/lampu, mirrors, exhaust, floorboard, tires, shadow) AND wheel rims.
+ * Extracts a pixel-exact semantic body & body-kit mask + physical diffuse/specular
+ * studio lighting channels from the motorcycle's pixel-aligned magenta reference image.
+ * Leaves headlights, clear/smoked visors, seats, rough black dek, exhausts, mirrors,
+ * shocks, tires, rims, and all outermost logos/emblems/stickers 100% untouched.
+ */
+async function buildSemanticMask(
+  maskKey: string,
+  visual: BikeVisualTemplate,
+  origData: Uint8ClampedArray,
+  w: number,
+  h: number
+): Promise<SemanticBodyMask | null> {
+  const cached = semanticMaskCache.get(maskKey);
+  if (cached) return cached;
+
+  if (!visual.bodyMaskImage) return null;
+
+  let maskImg: HTMLImageElement;
+  try {
+    maskImg = await loadImage(visual.bodyMaskImage);
+  } catch {
+    return null;
+  }
+
+  const refCanvas = document.createElement('canvas');
+  refCanvas.width = w;
+  refCanvas.height = h;
+  const rctx = refCanvas.getContext('2d', { willReadFrequently: true });
+  if (!rctx) return null;
+
+  rctx.imageSmoothingEnabled = true;
+  rctx.imageSmoothingQuality = 'high';
+  rctx.drawImage(maskImg, 0, 0, w, h);
+  const maskData = rctx.getImageData(0, 0, w, h).data;
+
+  const n = w * h;
+  const bodyAlpha = new Float32Array(n);
+  const diffuseShade = new Float32Array(n);
+  const clearSpec = new Float32Array(n);
+  const excludeBoxes = visual.maskExcludeBoxes ?? [];
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+
+      if (excludeBoxes.length > 0) {
+        const nx = x / w;
+        let excluded = false;
+        for (let b = 0; b < excludeBoxes.length; b++) {
+          const box = excludeBoxes[b];
+          if (nx >= box[0] && nx <= box[2] && ny >= box[1] && ny <= box[3]) {
+            excluded = true;
+            break;
+          }
+        }
+        if (excluded) continue;
+      }
+
+      const p = i * 4;
+      const origR = origData[p];
+      const origG = origData[p + 1];
+      const origB = origData[p + 2];
+
+      const minC = Math.min(origR, origG, origB);
+      const maxC = Math.max(origR, origG, origB);
+      const origChroma = maxC - minC;
+
+      // Hard protection for pure white studio background
+      if (minC > 235 && origChroma < 12) continue;
+
+      const mr = maskData[p];
+      const mg = maskData[p + 1];
+      const mb = maskData[p + 2];
+
+      // Pure #FF00AA magenta has both high (R - G) and high (B - G);
+      // neutral chrome/silver/white/black emblems, red/gold/amber accents, green stripes & blue badges all yield ~0!
+      const refMag = Math.max(0, Math.min(mr - mg, (mb - mg) * 1.45));
+      if (refMag <= 6) continue;
+
+      const origMag = Math.max(0, Math.min(origR - origG, (origB - origG) * 1.45));
+      const netMag = Math.max(0, refMag - origMag);
+      if (netMag <= 6) continue;
+
+      let alpha = smoothstep(7, 25, netMag);
+
+      // Clean anti-aliased edge against bright white studio floor/backdrop
+      if (minC > 220 && origChroma < 14) {
+        alpha *= smoothstep(235, 220, minC);
+      }
+
+      if (alpha <= 0.01) continue;
+      bodyAlpha[i] = alpha;
+
+      // Physical separation of 2K clearcoat white reflection vs smooth 3D diffuse body lighting
+      const spec = clamp01((mg - mr * 0.08) / 205);
+      const refDiff = clamp01((mr - mg * 0.52) / 236);
+      const origLum = 0.299 * origR + 0.587 * origG + 0.114 * origB;
+      const origNorm = clamp01((origLum - 6) / 138);
+
+      // Keep physical panel seams (nat), grooves, and bolts razor-crisp
+      const seamFactor = origLum < 20 ? 0.44 + 0.56 * smoothstep(6, 20, origLum) : 1.0;
+
+      diffuseShade[i] = clamp01((refDiff * 0.74 + origNorm * 0.26) * seamFactor);
+      clearSpec[i] = spec;
+    }
+  }
+
+  // Detect thin silver/chrome emblems sitting strictly INSIDE painted body panels
+  // so they remain razor-legible even on bright Putih Mutiara / Cream paints
+  const emblemOnLight = new Float32Array(n);
+  const meanAlpha = boxFilterFloat(
+    bodyAlpha,
+    w,
+    h,
+    Math.max(5, Math.round(w * 0.0055))
+  );
+
+  for (let i = 0; i < n; i++) {
+    const a = bodyAlpha[i];
+    if (a >= 0.3 || meanAlpha[i] <= 0.54) continue;
+    const p = i * 4;
+    const r = origData[p];
+    const g = origData[p + 1];
+    const b = origData[p + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+    if (lum > 116 && lum < 228 && chroma < 22) {
+      emblemOnLight[i] = smoothstep(0.54, 0.74, meanAlpha[i]) * (1 - a);
+    }
+  }
+
+  if (semanticMaskCache.size > 16) {
+    const firstKey = semanticMaskCache.keys().next().value;
+    if (firstKey) semanticMaskCache.delete(firstKey);
+  }
+
+  const result: SemanticBodyMask = {
+    bodyAlpha,
+    diffuseShade,
+    clearSpec,
+    emblemOnLight,
+  };
+  semanticMaskCache.set(maskKey, result);
+  return result;
+}
+
+/**
+ * Dual-Zone Super HD Renderer:
+ * Layer 1: Original motorcycle photo (seat, lights, clear/smoked visor, mirrors, exhaust, rough dek, forks, tires)
+ * Layer 2: Pixel-exact Semantic Body & Body Kit Paint (Gloss 2K, Candy Gloss, Metallic, Pearl, Satin, Doff)
+ * Layer 3: Precision Wheel Rim Paint
+ * Layer 4 (Topmost): Untouched crisp Logos, 3D Emblems, Lettering & Decals/Striping OVER the new paint
  */
 export async function renderBikeCustomization(
   visualKey: string,
@@ -238,75 +652,264 @@ export async function renderBikeCustomization(
   }
 
   // =========================================================================
-  // PASS 1: PRECISION BODY-ONLY PAINT SHADER (using explicit body polygons)
+  // PASS 1: PIXEL-EXACT SEMANTIC BODY & BODY KIT PAINT + TOP-LAYER EMBLEMS
   // =========================================================================
   if (!isOriginalBody) {
-    const bodyMaskData = buildBodyMaskData(visual, w, h);
-    if (bodyMaskData) {
-      const [br, bg, bb] = hexToRgb(bodyColor.hex);
-      const bodyTargetLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+    const [br, bg, bb] = hexToRgb(bodyColor.hex);
+    const bodyTargetLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
 
-      const bodySpecBoost =
-        bodyFinish === 'gloss' ? 0.42 : bodyFinish === 'satin' ? 0.18 : 0.04;
-      const bodyContrastExp =
-        bodyFinish === 'gloss' ? 0.92 : bodyFinish === 'satin' ? 0.85 : 0.78;
-      const lumScale = visual.bodyLumScale ?? 1.0;
+    const isCandy = bodyColor.finishLabel === 'Candy Gloss';
+    const isMetallic =
+      /metalik|metallic|silver|titanium|espresso|racing green|yamaha blue|orange sport/i.test(
+        `${bodyColor.name} ${bodyColor.codeRef}`
+      );
+    const isPearl = bodyColor.id === 'body-pearl-white' || bodyTargetLum > 0.8;
+    const isDarkStealth =
+      bodyColor.id === 'body-matte-black' || Boolean(bodyColor.isOriginal);
 
-      for (let i = 0; i < data.length; i += 4) {
-        const maskAlpha = bodyMaskData[i + 3] / 255;
-        if (maskAlpha <= 0.02) continue;
+    const maskKey = `${visualKey}::${startSrc}`;
+    const semMask = visual.bodyMaskImage
+      ? await buildSemanticMask(maskKey, visual, data, w, h)
+      : null;
 
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
+    if (semMask) {
+      const { bodyAlpha, diffuseShade, clearSpec, emblemOnLight } = semMask;
+      const n = w * h;
 
-        const minC = Math.min(r, g, b);
-        const maxC = Math.max(r, g, b);
-        const chroma = maxC - minC;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      // Clearcoat specular strength tuned per automotive finish
+      const specStrength =
+        bodyFinish === 'gloss'
+          ? isCandy
+            ? 1.04
+            : isMetallic
+            ? 0.92
+            : 0.88
+          : bodyFinish === 'satin'
+          ? 0.34
+          : 0.08;
 
-        // Protect pure white studio background & bright glass/chrome emblems
-        if (minC > 218 && chroma < 16) continue;
-        if (lum > 208) continue;
-        // Protect colored decals, reflectors, amber turn signals, gold forks
-        if (chroma > 32) continue;
+      const shadeGamma =
+        bodyFinish === 'gloss'
+          ? isCandy
+            ? 1.06
+            : 0.92
+          : bodyFinish === 'satin'
+          ? 0.84
+          : 0.76;
 
-        const whiteGuard = lum > 176 ? Math.max(0, (208 - lum) / 32) : 1;
-        const chromaGuard = chroma > 18 ? Math.max(0, (32 - chroma) / 14) : 1;
-        const darkCreaseGuard = lum < 16 ? Math.max(0.28, lum / 16) : 1;
+      for (let idx = 0; idx < n; idx++) {
+        const bAlpha = bodyAlpha[idx];
+        const p = idx * 4;
+        const origR = data[p];
+        const origG = data[p + 1];
+        const origB = data[p + 2];
 
-        const alpha = maskAlpha * whiteGuard * chromaGuard * darkCreaseGuard;
-        if (alpha <= 0.02) continue;
-
-        const normShade = Math.max(0, Math.min(1.38, ((lum - 10) / 86) * lumScale));
-        const shaped = Math.pow(normShade, bodyContrastExp);
-        const spec =
-          Math.pow(Math.max(0, (lum - 86) / 112), 1.85) * bodySpecBoost;
-
-        let outR: number;
-        let outG: number;
-        let outB: number;
-
-        if (bodyColor.id === 'body-matte-black') {
-          const matteShade = Math.min(1.0, 0.25 + shaped * 0.62);
-          outR = br * (0.42 + matteShade * 0.92) + spec * 55;
-          outG = bg * (0.42 + matteShade * 0.92) + spec * 56;
-          outB = bb * (0.42 + matteShade * 0.92) + spec * 58;
-        } else if (bodyTargetLum > 0.82) {
-          const lit = Math.min(1.06, 0.56 + shaped * 0.46);
-          outR = br * lit + spec * 65;
-          outG = bg * lit + spec * 65;
-          outB = bb * lit + spec * 68;
-        } else {
-          const lit = 0.28 + shaped * 0.86;
-          outR = br * lit + spec * (165 + br * 0.35);
-          outG = bg * lit + spec * (165 + bg * 0.35);
-          outB = bb * lit + spec * (165 + bb * 0.35);
+        // Subtle dark-chrome contrast enhancement for thin silver emblems over bright Putih Mutiara / Cream
+        if (bAlpha <= 0.01) {
+          if (bodyTargetLum > 0.76) {
+            const eFactor = emblemOnLight[idx];
+            if (eFactor > 0.01) {
+              const darken = 1 - eFactor * 0.24;
+              data[p] = clamp255(origR * darken);
+              data[p + 1] = clamp255(origG * darken);
+              data[p + 2] = clamp255(origB * darken);
+            }
+          }
+          continue;
         }
 
-        data[i] = clamp255(r * (1 - alpha) + outR * alpha);
-        data[i + 1] = clamp255(g * (1 - alpha) + outG * alpha);
-        data[i + 2] = clamp255(b * (1 - alpha) + outB * alpha);
+        const diff = diffuseShade[idx];
+        const shaped = Math.pow(diff, shadeGamma);
+        const rawSpec = clearSpec[idx];
+        const spec =
+          bodyFinish === 'gloss'
+            ? rawSpec * specStrength
+            : bodyFinish === 'satin'
+            ? Math.pow(rawSpec, 0.85) * specStrength
+            : Math.pow(rawSpec, 1.15) * specStrength;
+
+        let baseR: number;
+        let baseG: number;
+        let baseB: number;
+
+        if (isDarkStealth) {
+          // Stealth Matte / Satin Black: smooth velvety dark charcoal with controlled studio sheen
+          const floor = bodyFinish === 'doff' ? 0.42 : 0.34;
+          const gain = bodyFinish === 'doff' ? 0.72 : 0.84;
+          const lit = floor + shaped * gain;
+          const dr = Math.max(br, 26);
+          const dg = Math.max(bg, 27);
+          const db = Math.max(bb, 30);
+          baseR = dr * lit;
+          baseG = dg * lit;
+          baseB = db * lit;
+        } else if (isPearl) {
+          // Luminous Pearl White / Cream Retro with silky 3D studio shading & cool pearl highlight
+          const floor = bodyFinish === 'doff' ? 0.56 : 0.50;
+          const gain = bodyFinish === 'doff' ? 0.44 : 0.52;
+          const lit = floor + shaped * gain;
+          baseR = br * lit;
+          baseG = bg * lit;
+          baseB = bb * lit;
+        } else if (isCandy) {
+          // Translucent Candy Gloss: deep velvet shadows + jewel-saturated metallic midtones + wet clearcoat
+          const lit = 0.22 + shaped * 1.02;
+          const midGlow = Math.sin(diff * Math.PI) * 0.20;
+          const cr = br * (lit + midGlow);
+          const cg = bg * (lit + midGlow * 0.68);
+          const cb = bb * (lit + midGlow * 0.68);
+          const cLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+          const satBoost = 1.18;
+          baseR = cLum + (cr - cLum) * satBoost;
+          baseG = cLum + (cg - cLum) * satBoost;
+          baseB = cLum + (cb - cLum) * satBoost;
+        } else if (isMetallic) {
+          // Automotive Metallic Flop: rich shaded curves + shimmering metallic highlight flake
+          const lit = 0.24 + shaped * 0.94;
+          const flake = Math.pow(diff, 1.35) * 0.18;
+          baseR = br * (lit + flake);
+          baseG = bg * (lit + flake);
+          baseB = bb * (lit + flake);
+        } else {
+          // Solid Automotive Paint (Gloss 2K / Satin / Doff): uniform full pigment with 3D depth
+          const floor = bodyFinish === 'doff' ? 0.34 : bodyFinish === 'satin' ? 0.30 : 0.25;
+          const gain = bodyFinish === 'doff' ? 0.78 : bodyFinish === 'satin' ? 0.86 : 0.96;
+          const lit = floor + shaped * gain;
+          baseR = br * lit;
+          baseG = bg * lit;
+          baseB = bb * lit;
+        }
+
+        // Physical Fresnel-style clearcoat reflection composited smoothly over basecoat
+        const specBlend = clamp01(spec * (isPearl ? 0.55 : isDarkStealth ? 0.52 : 0.88));
+        const specTintR = isPearl ? 255 : 244 + br * 0.04;
+        const specTintG = isPearl ? 255 : 245 + bg * 0.04;
+        const specTintB = isPearl ? 255 : 248 + bb * 0.03;
+
+        const outR = baseR * (1 - specBlend) + specTintR * specBlend;
+        const outG = baseG * (1 - specBlend) + specTintG * specBlend;
+        const outB = baseB * (1 - specBlend) + specTintB * specBlend;
+
+        // Blend strictly from original photo pixel (0% magenta ever enters output!)
+        data[p] = clamp255(origR * (1 - bAlpha) + outR * bAlpha);
+        data[p + 1] = clamp255(origG * (1 - bAlpha) + outG * bAlpha);
+        data[p + 2] = clamp255(origB * (1 - bAlpha) + outB * bAlpha);
+      }
+    } else {
+      // Fallback for any future custom template without bodyMaskImage
+      const masks = buildPrecisionMasks(maskKey, visual, data, w, h);
+
+      if (masks) {
+        const { bodyAlpha, decalAlpha, valleyMask } = masks;
+        const bodySpecBoost =
+          bodyFinish === 'gloss'
+            ? isCandy
+              ? 0.58
+              : isMetallic
+              ? 0.5
+              : 0.46
+            : bodyFinish === 'satin'
+            ? 0.22
+            : 0.05;
+
+        const specExp =
+          bodyFinish === 'gloss' ? 1.85 : bodyFinish === 'satin' ? 1.45 : 1.25;
+
+        const bodyContrastExp =
+          bodyFinish === 'gloss'
+            ? isCandy
+              ? 1.02
+              : 0.92
+            : bodyFinish === 'satin'
+            ? 0.84
+            : 0.74;
+
+        const lumScale = visual.bodyLumScale ?? 1.0;
+        const n = w * h;
+
+        for (let idx = 0; idx < n; idx++) {
+          const bAlpha = bodyAlpha[idx];
+          if (bAlpha <= 0.015) continue;
+
+          const p = idx * 4;
+          const origR = data[p];
+          const origG = data[p + 1];
+          const origB = data[p + 2];
+
+          const lum = 0.299 * origR + 0.587 * origG + 0.114 * origB;
+          const rawNorm = clamp01(((lum - 8) / 106) * lumScale);
+          const shaped = Math.pow(rawNorm, bodyContrastExp);
+          const spec =
+            Math.pow(Math.max(0, (lum - 88) / 118), specExp) * bodySpecBoost;
+          const seamDarken = 1 - valleyMask[idx] * 0.32;
+
+          let outR: number;
+          let outG: number;
+          let outB: number;
+
+          if (isDarkStealth) {
+            const matteShade = Math.min(1.0, 0.28 + shaped * 0.58);
+            outR = (br * (0.45 + matteShade * 0.88) + spec * 46) * seamDarken;
+            outG = (bg * (0.45 + matteShade * 0.88) + spec * 47) * seamDarken;
+            outB = (bb * (0.45 + matteShade * 0.88) + spec * 50) * seamDarken;
+          } else if (isPearl) {
+            const lit = (0.56 + shaped * 0.46) * seamDarken;
+            const pearlLift = spec * 68;
+            outR = br * lit + pearlLift;
+            outG = bg * lit + pearlLift;
+            outB = bb * lit + pearlLift * 1.04;
+          } else if (isCandy) {
+            const candyLit = (0.26 + shaped * 1.02) * seamDarken;
+            const midGlow = Math.sin(clamp01(rawNorm) * Math.PI) * 0.22;
+            const cr = br * (candyLit + midGlow);
+            const cg = bg * (candyLit + midGlow * 0.65);
+            const cb = bb * (candyLit + midGlow * 0.65);
+            const cLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+            const satBoost = 1.16;
+            outR = cLum + (cr - cLum) * satBoost + spec * (195 + br * 0.35);
+            outG = cLum + (cg - cLum) * satBoost + spec * (185 + bg * 0.35);
+            outB = cLum + (cb - cLum) * satBoost + spec * (185 + bb * 0.35);
+          } else if (isMetallic) {
+            const metalLit = (0.28 + shaped * 0.94) * seamDarken;
+            const flakeBoost = Math.pow(rawNorm, 1.4) * 0.16;
+            outR = br * (metalLit + flakeBoost) + spec * (175 + br * 0.38);
+            outG = bg * (metalLit + flakeBoost) + spec * (175 + bg * 0.38);
+            outB = bb * (metalLit + flakeBoost) + spec * (175 + bb * 0.38);
+          } else {
+            const solidFloor = bodyFinish === 'doff' ? 0.38 : 0.31;
+            const solidGain = bodyFinish === 'doff' ? 0.74 : 0.88;
+            const lit = (solidFloor + shaped * solidGain) * seamDarken;
+            outR = br * lit + spec * (165 + br * 0.32);
+            outG = bg * lit + spec * (165 + bg * 0.32);
+            outB = bb * lit + spec * (165 + bb * 0.32);
+          }
+
+          let paintedR = origR * (1 - bAlpha) + outR * bAlpha;
+          let paintedG = origG * (1 - bAlpha) + outG * bAlpha;
+          let paintedB = origB * (1 - bAlpha) + outB * bAlpha;
+
+          const dAlpha = decalAlpha[idx];
+          if (dAlpha > 0.01) {
+            let emblemR = origR;
+            let emblemG = origG;
+            let emblemB = origB;
+            if (
+              bodyTargetLum > 0.74 &&
+              Math.max(origR, origG, origB) - Math.min(origR, origG, origB) < 22
+            ) {
+              emblemR = origR * 0.72;
+              emblemG = origG * 0.72;
+              emblemB = origB * 0.72;
+            }
+            paintedR = paintedR * (1 - dAlpha) + emblemR * dAlpha;
+            paintedG = paintedG * (1 - dAlpha) + emblemG * dAlpha;
+            paintedB = paintedB * (1 - dAlpha) + emblemB * dAlpha;
+          }
+
+          data[p] = clamp255(paintedR);
+          data[p + 1] = clamp255(paintedG);
+          data[p + 2] = clamp255(paintedB);
+        }
       }
     }
   }
@@ -428,68 +1031,408 @@ export async function renderBikeCustomization(
   return url;
 }
 
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  baseSize: number,
+  minSize: number,
+  weight: string,
+  fontFamily: string,
+  align: CanvasTextAlign
+): void {
+  let size = baseSize;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 1;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+  }
+
+  ctx.fillText(text, x, y, maxWidth);
+}
+
+/**
+ * Computes a pixel-accurate studio background matte (0 = motorcycle foreground, 1 = studio wall/floor)
+ * using border-connected flood-fill on the OEM base image + interior spoke/frame gap detection,
+ * while strictly protecting painted body panels (even Putih Mutiara) and headlight/signal lenses.
+ */
+async function computeStudioBgMask(
+  refImg: HTMLImageElement,
+  w: number,
+  h: number,
+  visual?: BikeVisualTemplate
+): Promise<Float32Array> {
+  const refCanvas = document.createElement('canvas');
+  refCanvas.width = w;
+  refCanvas.height = h;
+  const rctx = refCanvas.getContext('2d', { willReadFrequently: true });
+  const n = w * h;
+  const bgMask = new Float32Array(n);
+  if (!rctx) return bgMask;
+
+  rctx.imageSmoothingEnabled = true;
+  rctx.imageSmoothingQuality = 'high';
+  rctx.drawImage(refImg, 0, 0, w, h);
+  const data = rctx.getImageData(0, 0, w, h).data;
+
+  // Optional body mask check so even Pearl White body paint is 100% protected
+  let bodyAlpha: Float32Array | null = null;
+  if (visual?.bodyMaskImage) {
+    const maskKey = `dl-bg::${visual.baseImage}`;
+    const sem = await buildSemanticMask(maskKey, visual, data, w, h);
+    if (sem) bodyAlpha = sem.bodyAlpha;
+  }
+
+  const lumArr = new Float32Array(n);
+  const minCArr = new Float32Array(n);
+  const chromaArr = new Float32Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const p = i * 4;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    lumArr[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    const minC = Math.min(r, g, b);
+    const maxC = Math.max(r, g, b);
+    minCArr[i] = minC;
+    chromaArr[i] = maxC - minC;
+  }
+
+  // 1. Border-connected flood-fill (BFS) across the seamless studio backdrop & floor shadow
+  const visited = new Uint8Array(n);
+  const queue = new Int32Array(n);
+  let head = 0;
+  let tail = 0;
+
+  const floorStartY = Math.floor(h * 0.75);
+
+  const isBgPixel = (idx: number, y: number): boolean => {
+    if (bodyAlpha && bodyAlpha[idx] > 0.08) return false;
+    const chroma = chromaArr[idx];
+    if (chroma > 18) return false;
+    const lum = lumArr[idx];
+    const thresh = y >= floorStartY ? 184 : 216;
+    return lum >= thresh;
+  };
+
+  const tryPush = (x: number, y: number) => {
+    const idx = y * w + x;
+    if (visited[idx]) return;
+    if (!isBgPixel(idx, y)) return;
+    visited[idx] = 1;
+    queue[tail++] = idx;
+  };
+
+  for (let x = 0; x < w; x++) {
+    tryPush(x, 0);
+    tryPush(x, h - 1);
+  }
+  for (let y = 1; y < h - 1; y++) {
+    tryPush(0, y);
+    tryPush(w - 1, y);
+  }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % w;
+    const y = (idx - x) / w;
+
+    if (x > 0) tryPush(x - 1, y);
+    if (x + 1 < w) tryPush(x + 1, y);
+    if (y > 0) tryPush(x, y - 1);
+    if (y + 1 < h) tryPush(x, y + 1);
+  }
+
+  // 2. Smooth anti-aliased alpha for outer studio backdrop + 1px silhouette feathering
+  for (let y = 0; y < h; y++) {
+    const isFloor = y >= floorStartY;
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const idx = row + x;
+      const lum = lumArr[idx];
+      const chroma = chromaArr[idx];
+
+      if (visited[idx]) {
+        if (isFloor) {
+          // Gently fade watermark inside deeper floor shadows under the tires
+          bgMask[idx] = smoothstep(184, 224, lum);
+        } else {
+          bgMask[idx] = smoothstep(214, 236, lum);
+        }
+        continue;
+      }
+
+      // 1px anti-aliased boundary neighbor check for silky motorcycle silhouettes
+      if (
+        (!bodyAlpha || bodyAlpha[idx] < 0.05) &&
+        chroma <= 18 &&
+        lum >= 205 &&
+        ((x > 0 && visited[idx - 1]) ||
+          (x + 1 < w && visited[idx + 1]) ||
+          (y > 0 && visited[idx - w]) ||
+          (y + 1 < h && visited[idx + w]))
+      ) {
+        bgMask[idx] = smoothstep(205, 238, lum) * 0.72;
+        continue;
+      }
+
+      // 3. Interior pure-white studio gaps (between wheel spokes, behind frame/forks/swingarm)
+      if (
+        minCArr[idx] >= 234 &&
+        chroma <= 10 &&
+        (!bodyAlpha || bodyAlpha[idx] < 0.05)
+      ) {
+        let inExcludedLens = false;
+        if (visual?.bodyExcludes && visual.bodyExcludes.length > 0) {
+          const nx = x / w;
+          const ny = y / h;
+          for (let e = 0; e < visual.bodyExcludes.length; e++) {
+            if (ellipseNormDist(nx, ny, visual.bodyExcludes[e]) < 1.05) {
+              inExcludedLens = true;
+              break;
+            }
+          }
+        }
+        if (!inExcludedLens) {
+          bgMask[idx] = smoothstep(234, 246, minCArr[idx]);
+        }
+      }
+    }
+  }
+
+  return bgMask;
+}
+
 export async function downloadSimulationHD(
   renderedSrc: string,
   bikeLabel: string,
   bodyName: string,
   rimName: string,
-  rimFinishLabel: string
+  rimFinishLabel: string,
+  visual?: BikeVisualTemplate
 ): Promise<void> {
   const img = await loadImage(renderedSrc);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  const footerH = Math.round(h * 0.095);
+  const footerH = Math.max(96, Math.round(h * 0.135));
 
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h + footerH;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, 0, 0, w, h);
 
+  // Render crisp diagonal "#BACKYARDGARAGE" studio wall watermark STRICTLY BEHIND the motorcycle
+  const wmCanvas = document.createElement('canvas');
+  wmCanvas.width = w;
+  wmCanvas.height = h;
+  const wctx = wmCanvas.getContext('2d', { willReadFrequently: true });
+
+  if (wctx) {
+    wctx.fillStyle = '#FFFFFF';
+    wctx.fillRect(0, 0, w, h);
+
+    const wmText = '#BACKYARDGARAGE';
+    const wmFontSize = Math.max(20, Math.round(w * 0.022));
+    wctx.font = `800 ${wmFontSize}px Outfit, system-ui, sans-serif`;
+    wctx.textAlign = 'center';
+    wctx.textBaseline = 'middle';
+
+    const angle = (-28 * Math.PI) / 180;
+    const diag = Math.hypot(w, h);
+    const textWidth = wctx.measureText(wmText).width;
+    const stepX = Math.round(textWidth + wmFontSize * 1.15);
+    const stepY = Math.round(wmFontSize * 2.15);
+
+    wctx.save();
+    wctx.translate(w / 2, h / 2);
+    wctx.rotate(angle);
+    wctx.fillStyle = 'rgba(24, 24, 28, 0.28)';
+
+    let rowIdx = 0;
+    for (let y = -diag * 0.65; y <= diag * 0.65; y += stepY) {
+      const staggerX = (rowIdx % 2) * (stepX * 0.5);
+      for (let x = -diag * 0.65 - stepX; x <= diag * 0.65 + stepX; x += stepX) {
+        wctx.fillText(wmText, x + staggerX, y);
+      }
+      rowIdx += 1;
+    }
+    wctx.restore();
+
+    // Compute exact studio background matte from base image so motorcycle foreground stays 100% crisp
+    const matteRefImg = visual?.baseImage ? await loadImage(visual.baseImage) : img;
+    const bgMask = await computeStudioBgMask(matteRefImg, w, h, visual);
+
+    const bikeImgData = ctx.getImageData(0, 0, w, h);
+    const bikePixels = bikeImgData.data;
+    const wmPixels = wctx.getImageData(0, 0, w, h).data;
+    const totalPixels = w * h;
+
+    for (let i = 0; i < totalPixels; i++) {
+      const m = bgMask[i];
+      if (m <= 0.01) continue;
+
+      const p = i * 4;
+      // Multiply-blend watermark onto studio wall & floor shadow (motorcycle pixels stay untouched!)
+      const wfR = wmPixels[p] / 255;
+      const wfG = wmPixels[p + 1] / 255;
+      const wfB = wmPixels[p + 2] / 255;
+
+      const r = bikePixels[p];
+      const g = bikePixels[p + 1];
+      const b = bikePixels[p + 2];
+
+      bikePixels[p] = clamp255(r * (1 - m + m * wfR));
+      bikePixels[p + 1] = clamp255(g * (1 - m + m * wfG));
+      bikePixels[p + 2] = clamp255(b * (1 - m + m * wfB));
+    }
+
+    ctx.putImageData(bikeImgData, 0, 0);
+  }
+
+  // Dark studio footer bar
   ctx.fillStyle = '#09090B';
   ctx.fillRect(0, h, w, footerH);
 
-  const padX = Math.round(w * 0.025);
+  // Crisp subtle top hairline divider
+  ctx.fillStyle = '#27272A';
+  ctx.fillRect(0, h, w, Math.max(1, Math.round(h * 0.0015)));
+
+  const padX = Math.round(w * 0.028);
   const centerY = h + footerH / 2;
-  let textStartX = padX;
+  const row1Y = h + footerH * 0.36;
+  const row2Y = h + footerH * 0.67;
+  let leftTextX = padX;
 
   try {
     const logoImg = await loadImage(BACKYARD_LOGO_SRC);
-    const logoSize = Math.round(footerH * 0.72);
-    const logoY = centerY - logoSize / 2;
+    const logoSize = Math.round(footerH * 0.64);
+    const logoCx = padX + logoSize / 2;
+
+    // White backing circle + clipped HD logo
     ctx.save();
     ctx.beginPath();
-    ctx.arc(padX + logoSize / 2, centerY, logoSize / 2, 0, Math.PI * 2);
+    ctx.arc(logoCx, centerY, logoSize / 2, 0, Math.PI * 2);
     ctx.closePath();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
     ctx.clip();
-    ctx.drawImage(logoImg, padX, logoY, logoSize, logoSize);
+
+    const drawSize = logoSize * 1.12;
+    ctx.drawImage(
+      logoImg,
+      logoCx - drawSize / 2,
+      centerY - drawSize / 2,
+      drawSize,
+      drawSize
+    );
     ctx.restore();
-    textStartX = padX + logoSize + Math.round(w * 0.014);
+
+    // Crisp subtle circular ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(logoCx, centerY, logoSize / 2, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = Math.max(1.5, Math.round(footerH * 0.015));
+    ctx.stroke();
+    ctx.restore();
+
+    leftTextX = padX + logoSize + Math.round(w * 0.016);
   } catch {
     // Fallback without logo
   }
 
+  // Strictly separated Left (Brand) & Right (Specs) zones with center divider
+  const dividerX = Math.round(w * 0.41);
+  const gutter = Math.max(16, Math.round(w * 0.02));
+  const leftMaxWidth = Math.max(120, dividerX - leftTextX - gutter);
+  const rightMaxWidth = Math.max(160, w - padX - (dividerX + gutter));
+
+  // Subtle vertical separator between Brand and Specs
+  ctx.fillStyle = '#27272A';
+  const sepHeight = Math.round(footerH * 0.56);
+  ctx.fillRect(
+    dividerX,
+    Math.round(centerY - sepHeight / 2),
+    Math.max(1, Math.round(w * 0.001)),
+    sepHeight
+  );
+
+  // LEFT ZONE — 2 stacked lines: Brand Title + Identity Tag (no WhatsApp number)
+  const brandTitleSize = Math.max(15, Math.round(footerH * 0.215));
+  const brandSubSize = Math.max(11, Math.round(footerH * 0.145));
+
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `700 ${Math.max(15, Math.round(footerH * 0.3))}px Outfit, system-ui, sans-serif`;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillText(
-    'BACKYARD GARAGE by Taufiq  ·  #BACKGROUNDPINKWORKS',
-    textStartX,
-    centerY
+  drawFittedText(
+    ctx,
+    'BACKYARD GARAGE by Taufiq',
+    leftTextX,
+    row1Y,
+    leftMaxWidth,
+    brandTitleSize,
+    11,
+    '700',
+    'Outfit, system-ui, sans-serif',
+    'left'
   );
 
   ctx.fillStyle = '#A1A1AA';
-  ctx.font = `500 ${Math.max(13, Math.round(footerH * 0.25))}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  ctx.textAlign = 'right';
-  ctx.fillText(
-    `${bikeLabel}  |  Body: ${bodyName}  |  Velg: ${rimName} (${rimFinishLabel})`,
+  drawFittedText(
+    ctx,
+    '#BACKGROUNDPINKWORKS',
+    leftTextX,
+    row2Y,
+    leftMaxWidth,
+    brandSubSize,
+    10,
+    '500',
+    '"JetBrains Mono", ui-monospace, monospace',
+    'left'
+  );
+
+  // RIGHT ZONE — 2 stacked lines: Motor Model/Year + Body & Velg Color Specs
+  const specTitleSize = Math.max(14, Math.round(footerH * 0.2));
+  const specSubSize = Math.max(12, Math.round(footerH * 0.155));
+
+  ctx.fillStyle = '#FFFFFF';
+  drawFittedText(
+    ctx,
+    bikeLabel,
     w - padX,
-    centerY
+    row1Y,
+    rightMaxWidth,
+    specTitleSize,
+    11,
+    '700',
+    'Outfit, system-ui, sans-serif',
+    'right'
+  );
+
+  ctx.fillStyle = '#D4D4D8';
+  drawFittedText(
+    ctx,
+    `Body: ${bodyName}  ·  Velg: ${rimName} (${rimFinishLabel})`,
+    w - padX,
+    row2Y,
+    rightMaxWidth,
+    specSubSize,
+    10,
+    '500',
+    '"Plus Jakarta Sans", system-ui, sans-serif',
+    'right'
   );
 
   const link = document.createElement('a');

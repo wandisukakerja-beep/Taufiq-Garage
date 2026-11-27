@@ -129,7 +129,8 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
       `${bike.shortName} (${generation.years})`,
       activeBodyColor.shortName,
       activeRimColor.name,
-      rimFinishLabel
+      rimFinishLabel,
+      generation.visual
     );
   };
 

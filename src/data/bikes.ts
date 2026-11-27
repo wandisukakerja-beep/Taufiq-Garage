@@ -30,10 +30,16 @@ export interface BikeVisualTemplate {
   rearWheel: WheelZone;
   zoomFrontOrigin: string;
   zoomRearOrigin: string;
-  /** Explicit normalized polygons tracing ONLY painted body panels (excludes seat, lights, exhaust, floorboard, mirrors, tires) */
+  /** Pixel-aligned semantic magenta body-mask reference image for razor-sharp full-coverage body & body-kit painting */
+  bodyMaskImage?: string;
+  /** Optional normalized [x1, y1, x2, y2] exclusion boxes to mask out non-body parts (e.g. mirrors) from bodyMaskImage */
+  maskExcludeBoxes?: Array<[number, number, number, number]>;
+  /** Explicit normalized polygons tracing ONLY painted body panels & painted body-kit parts (fallback if bodyMaskImage is absent) */
   bodyPolygons: Point2D[][];
   /** Optional holes punched out of bodyPolygons (e.g. headlight glass, turn signal lenses, silver vents) */
   bodyExcludes?: WheelEllipse[];
+  /** Optional normalized [x1, y1, x2, y2] regions around brand logos, 3D emblems & stickers for razor-sharp outermost top-layer compositing */
+  emblemBoxes?: Array<[number, number, number, number]>;
   bodyLumScale?: number;
 }
 
@@ -85,6 +91,7 @@ export const TIKTOK_URL = 'https://www.tiktok.com/@backyardgarage_31';
 
 const VISUAL_NMAX_TURBO: BikeVisualTemplate = {
   baseImage: '/src/assets/images/nmax_silver_metallic_1795762870787.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_nmax_turbo_1795780285454.jpg',
   beforeImage: '/assets/aistudio/image_215b0c0f.png',
   useDiffMask: true,
   preRenderedFinishes: {
@@ -101,51 +108,90 @@ const VISUAL_NMAX_TURBO: BikeVisualTemplate = {
   zoomRearOrigin: '24% 73%',
   bodyLumScale: 1.08,
   bodyPolygons: [
-    // Rear side fairing & boomerang side body (below black seat, above exhaust & lower footboard)
+    // 1. Rear tail side fairing (strictly below grab rail & seat, above reflector/rear shock — holds "NMAX" emblem)
     [
-      [0.185, 0.375],
-      [0.215, 0.320],
-      [0.335, 0.420],
-      [0.490, 0.455],
-      [0.575, 0.515],
-      [0.648, 0.550],
-      [0.618, 0.725],
-      [0.540, 0.770],
-      [0.395, 0.730],
-      [0.352, 0.595],
-      [0.285, 0.475],
-      [0.205, 0.435],
+      [0.184, 0.348],
+      [0.200, 0.312],
+      [0.242, 0.348],
+      [0.312, 0.422],
+      [0.362, 0.488],
+      [0.326, 0.528],
+      [0.292, 0.495],
+      [0.245, 0.440],
+      [0.194, 0.388],
     ],
-    // Front fairing / cowling around Yamaha emblem (below dark windshield, excluding twin LED headlight)
+    // 2. Sculpted middle boomerang & side body fairing (strictly above rough matte-black lower footboard/dek & exhaust)
     [
-      [0.555, 0.250],
-      [0.608, 0.205],
-      [0.728, 0.285],
-      [0.798, 0.425],
-      [0.780, 0.515],
-      [0.710, 0.575],
-      [0.635, 0.555],
-      [0.595, 0.415],
+      [0.312, 0.538],
+      [0.362, 0.506],
+      [0.435, 0.495],
+      [0.512, 0.515],
+      [0.588, 0.568],
+      [0.628, 0.592],
+      [0.614, 0.635],
+      [0.576, 0.688],
+      [0.540, 0.752],
+      [0.488, 0.742],
+      [0.415, 0.712],
+      [0.364, 0.685],
+      [0.336, 0.625],
+      [0.314, 0.562],
     ],
-    // Front fender above front tire
+    // 3. Front side fairing / cheek (strictly below smoked windscreen, wrapping around twin LED headlight — holds Yamaha emblem)
     [
-      [0.708, 0.580],
-      [0.768, 0.538],
-      [0.835, 0.568],
-      [0.875, 0.642],
-      [0.838, 0.652],
-      [0.775, 0.615],
-      [0.722, 0.635],
+      [0.550, 0.252],
+      [0.574, 0.214],
+      [0.614, 0.202],
+      [0.665, 0.242],
+      [0.706, 0.285],
+      [0.678, 0.332],
+      [0.692, 0.418],
+      [0.735, 0.445],
+      [0.718, 0.512],
+      [0.668, 0.598],
+      [0.628, 0.520],
+      [0.584, 0.395],
+      [0.552, 0.295],
+    ],
+    // 4. Lower front nose / cheek below twin LED headlight
+    [
+      [0.722, 0.435],
+      [0.785, 0.412],
+      [0.806, 0.468],
+      [0.778, 0.525],
+      [0.715, 0.512],
+    ],
+    // 5. Front fender arch & painted side fork-shroud extension above front tire
+    [
+      [0.704, 0.590],
+      [0.746, 0.556],
+      [0.805, 0.562],
+      [0.858, 0.615],
+      [0.878, 0.654],
+      [0.852, 0.660],
+      [0.808, 0.635],
+      [0.758, 0.630],
+      [0.782, 0.742],
+      [0.766, 0.782],
+      [0.740, 0.732],
+      [0.708, 0.642],
     ],
   ],
   bodyExcludes: [
-    // Twin LED headlight glass
-    { cx: 0.735, cy: 0.378, rx: 0.068, ry: 0.062, rot: 0.22 },
+    // Twin LED headlight glass housing (kept 100% original)
+    { cx: 0.736, cy: 0.376, rx: 0.068, ry: 0.062, rot: 0.22 },
+  ],
+  emblemBoxes: [
+    // Rear "NMAX" 3D chrome badge
+    [0.190, 0.335, 0.248, 0.408],
+    // Front circular Yamaha tuning-fork emblem
+    [0.586, 0.318, 0.624, 0.372],
   ],
 };
 
 const VISUAL_NMAX_OLD: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_nmax_old_1795765548879.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_nmax_old_1795780334213.jpg',
   frontWheel: {
     outer: { cx: 0.79, cy: 0.775, rx: 0.088, ry: 0.135 },
     excludes: [{ cx: 0.782, cy: 0.775, rx: 0.048, ry: 0.072 }],
@@ -157,51 +203,61 @@ const VISUAL_NMAX_OLD: BikeVisualTemplate = {
   zoomFrontOrigin: '79% 78%',
   zoomRearOrigin: '24% 74%',
   bodyPolygons: [
-    // Rear side cover & boomerang body (below seat, above exhaust)
+    // Rear side cover & sculpted boomerang body (below seat, strictly above rough black lower deck & exhaust)
     [
-      [0.175, 0.435],
-      [0.215, 0.392],
-      [0.375, 0.455],
-      [0.555, 0.535],
-      [0.655, 0.515],
-      [0.678, 0.640],
-      [0.648, 0.805],
-      [0.550, 0.802],
-      [0.415, 0.755],
-      [0.330, 0.585],
-      [0.245, 0.505],
-      [0.185, 0.478],
+      [0.178, 0.425],
+      [0.215, 0.395],
+      [0.345, 0.458],
+      [0.422, 0.505],
+      [0.545, 0.568],
+      [0.615, 0.520],
+      [0.665, 0.512],
+      [0.688, 0.625],
+      [0.645, 0.808],
+      [0.558, 0.802],
+      [0.425, 0.745],
+      [0.335, 0.595],
+      [0.255, 0.512],
+      [0.185, 0.472],
     ],
-    // Front shield / cowling (below windshield, excluding headlight & clear turn signal)
+    // Front shield / cowling (strictly below dark windshield, excluding headlight & clear turn signal)
     [
-      [0.582, 0.315],
-      [0.648, 0.268],
-      [0.738, 0.320],
-      [0.802, 0.440],
-      [0.775, 0.525],
-      [0.675, 0.560],
-      [0.620, 0.425],
+      [0.580, 0.312],
+      [0.638, 0.272],
+      [0.728, 0.318],
+      [0.798, 0.435],
+      [0.775, 0.520],
+      [0.678, 0.558],
+      [0.618, 0.425],
     ],
-    // Front fender
+    // Front fender & painted fork-leg side shroud
     [
       [0.735, 0.580],
       [0.792, 0.565],
       [0.858, 0.618],
       [0.880, 0.658],
       [0.828, 0.658],
-      [0.758, 0.622],
+      [0.785, 0.640],
+      [0.788, 0.742],
+      [0.768, 0.758],
+      [0.742, 0.642],
     ],
   ],
   bodyExcludes: [
     // Headlight lens
-    { cx: 0.768, cy: 0.418, rx: 0.045, ry: 0.058, rot: -0.35 },
-    // Lower white turn signal lens
-    { cx: 0.732, cy: 0.538, rx: 0.032, ry: 0.044, rot: 0.55 },
+    { cx: 0.768, cy: 0.418, rx: 0.048, ry: 0.058, rot: -0.35 },
+    // Lower clear turn signal lens
+    { cx: 0.730, cy: 0.538, rx: 0.034, ry: 0.048, rot: 0.55 },
+  ],
+  emblemBoxes: [
+    [0.200, 0.418, 0.270, 0.488],
+    [0.674, 0.482, 0.708, 0.532],
   ],
 };
 
 const VISUAL_BEAT_NEW: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_beat_1795764196865.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_beat_new_1795780336552.jpg',
   frontWheel: {
     outer: { cx: 0.815, cy: 0.76, rx: 0.095, ry: 0.145 },
     excludes: [{ cx: 0.818, cy: 0.76, rx: 0.044, ry: 0.066 }],
@@ -210,46 +266,58 @@ const VISUAL_BEAT_NEW: BikeVisualTemplate = {
   zoomFrontOrigin: '82% 76%',
   zoomRearOrigin: '23% 74%',
   bodyPolygons: [
-    // Rear side fairing below black seat, above exhaust & black lower deck
+    // Rear side fairing strictly below black seat, above exhaust & matte-black lower deck
     [
-      [0.148, 0.400],
-      [0.215, 0.382],
-      [0.398, 0.468],
-      [0.515, 0.520],
-      [0.502, 0.678],
-      [0.435, 0.672],
-      [0.325, 0.560],
-      [0.215, 0.492],
-      [0.155, 0.445],
+      [0.155, 0.375],
+      [0.215, 0.378],
+      [0.388, 0.462],
+      [0.498, 0.520],
+      [0.502, 0.675],
+      [0.435, 0.668],
+      [0.332, 0.562],
+      [0.222, 0.488],
+      [0.165, 0.435],
+    ],
+    // Front painted handlebar cover (batok depan)
+    [
+      [0.645, 0.185],
+      [0.692, 0.195],
+      [0.715, 0.252],
+      [0.665, 0.262],
     ],
     // Front shield / sayap depan (excluding upper headlight glass & inner black legshield)
     [
-      [0.648, 0.340],
-      [0.708, 0.325],
-      [0.808, 0.440],
-      [0.808, 0.505],
+      [0.648, 0.305],
+      [0.712, 0.312],
+      [0.812, 0.438],
+      [0.812, 0.502],
       [0.728, 0.555],
-      [0.678, 0.620],
-      [0.655, 0.535],
-      [0.645, 0.415],
+      [0.676, 0.618],
+      [0.652, 0.535],
+      [0.644, 0.415],
     ],
     // Front fender
     [
-      [0.740, 0.540],
+      [0.738, 0.538],
       [0.818, 0.508],
-      [0.885, 0.548],
-      [0.905, 0.592],
+      [0.888, 0.548],
+      [0.906, 0.592],
       [0.842, 0.578],
-      [0.758, 0.575],
+      [0.756, 0.575],
     ],
   ],
   bodyExcludes: [
-    { cx: 0.762, cy: 0.392, rx: 0.065, ry: 0.052, rot: 0.62 },
+    { cx: 0.762, cy: 0.388, rx: 0.068, ry: 0.056, rot: 0.62 },
+  ],
+  emblemBoxes: [
+    [0.248, 0.415, 0.352, 0.495],
+    [0.720, 0.462, 0.788, 0.508],
   ],
 };
 
 const VISUAL_BEAT_OLD: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_beat_old_1795765547798.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_beat_old_1795780337712.jpg',
   frontWheel: {
     outer: { cx: 0.785, cy: 0.77, rx: 0.095, ry: 0.145 },
     excludes: [{ cx: 0.788, cy: 0.77, rx: 0.044, ry: 0.066 }],
@@ -298,6 +366,7 @@ const VISUAL_BEAT_OLD: BikeVisualTemplate = {
 
 const VISUAL_SCOOPY: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_scoopy_1795764197950.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_scoopy_1795780370880.jpg',
   frontWheel: {
     outer: { cx: 0.735, cy: 0.768, rx: 0.074, ry: 0.122 },
     excludes: [{ cx: 0.742, cy: 0.766, rx: 0.036, ry: 0.058 }],
@@ -346,14 +415,18 @@ const VISUAL_SCOOPY: BikeVisualTemplate = {
   ],
   bodyExcludes: [
     // Oval headlight glass
-    { cx: 0.696, cy: 0.358, rx: 0.036, ry: 0.072, rot: -0.16 },
+    { cx: 0.696, cy: 0.358, rx: 0.038, ry: 0.074, rot: -0.16 },
     // Side turn signal lens
-    { cx: 0.644, cy: 0.382, rx: 0.021, ry: 0.044, rot: -0.24 },
+    { cx: 0.644, cy: 0.382, rx: 0.022, ry: 0.046, rot: -0.24 },
+  ],
+  emblemBoxes: [
+    [0.218, 0.478, 0.305, 0.528],
   ],
 };
 
 const VISUAL_STYLO: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_stylo160_1795764199159.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_stylo160_1795780372416.jpg',
   frontWheel: {
     outer: { cx: 0.762, cy: 0.778, rx: 0.078, ry: 0.125 },
     excludes: [{ cx: 0.768, cy: 0.778, rx: 0.04, ry: 0.064 }],
@@ -408,6 +481,7 @@ const VISUAL_STYLO: BikeVisualTemplate = {
 
 const VISUAL_VARIO_160: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_vario160_1795763450633.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vario160_1795780342964.jpg',
   frontWheel: {
     outer: { cx: 0.772, cy: 0.768, rx: 0.09, ry: 0.136 },
     excludes: [{ cx: 0.775, cy: 0.768, rx: 0.046, ry: 0.07 }],
@@ -419,47 +493,60 @@ const VISUAL_VARIO_160: BikeVisualTemplate = {
   zoomFrontOrigin: '78% 77%',
   zoomRearOrigin: '23% 74%',
   bodyPolygons: [
-    // Rear side fairing below black seat
+    // Rear side fairing strictly below black seat, above rough black deck & radiator
     [
-      [0.165, 0.398],
-      [0.235, 0.392],
-      [0.375, 0.458],
-      [0.448, 0.545],
-      [0.435, 0.690],
-      [0.370, 0.668],
-      [0.305, 0.555],
-      [0.205, 0.478],
-      [0.168, 0.435],
+      [0.165, 0.365],
+      [0.235, 0.385],
+      [0.378, 0.455],
+      [0.465, 0.555],
+      [0.448, 0.695],
+      [0.385, 0.672],
+      [0.312, 0.562],
+      [0.212, 0.478],
+      [0.168, 0.422],
+    ],
+    // Handlebar painted headlamp cap (batok setang)
+    [
+      [0.618, 0.205],
+      [0.668, 0.212],
+      [0.688, 0.282],
+      [0.628, 0.282],
     ],
     // Front body shield & side wing
     [
-      [0.605, 0.335],
-      [0.672, 0.295],
-      [0.775, 0.378],
+      [0.602, 0.312],
+      [0.678, 0.292],
+      [0.780, 0.378],
       [0.812, 0.468],
-      [0.762, 0.510],
-      [0.675, 0.560],
-      [0.648, 0.715],
-      [0.602, 0.688],
-      [0.608, 0.485],
+      [0.762, 0.508],
+      [0.676, 0.558],
+      [0.648, 0.720],
+      [0.602, 0.690],
+      [0.606, 0.485],
     ],
     // Front fender
     [
-      [0.698, 0.558],
+      [0.698, 0.555],
       [0.765, 0.515],
       [0.835, 0.542],
-      [0.860, 0.592],
+      [0.858, 0.595],
       [0.805, 0.585],
-      [0.720, 0.588],
+      [0.718, 0.588],
     ],
   ],
   bodyExcludes: [
-    { cx: 0.748, cy: 0.415, rx: 0.065, ry: 0.056, rot: 0.52 },
+    { cx: 0.748, cy: 0.415, rx: 0.068, ry: 0.058, rot: 0.52 },
+  ],
+  emblemBoxes: [
+    [0.264, 0.418, 0.362, 0.498],
+    [0.614, 0.432, 0.678, 0.480],
+    [0.715, 0.542, 0.758, 0.578],
   ],
 };
 
 const VISUAL_VARIO_OLD: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_vario_old_1795765549904.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vario_old_1795780343770.jpg',
   frontWheel: {
     outer: { cx: 0.78, cy: 0.772, rx: 0.09, ry: 0.136 },
     excludes: [{ cx: 0.782, cy: 0.772, rx: 0.046, ry: 0.07 }],
@@ -511,6 +598,7 @@ const VISUAL_VARIO_OLD: BikeVisualTemplate = {
 
 const VISUAL_AEROX: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_aerox155_1795763449139.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_aerox155_1795780369328.jpg',
   frontWheel: {
     outer: { cx: 0.79, cy: 0.728, rx: 0.082, ry: 0.132 },
     excludes: [{ cx: 0.798, cy: 0.722, rx: 0.044, ry: 0.068 }],
@@ -519,21 +607,28 @@ const VISUAL_AEROX: BikeVisualTemplate = {
   zoomFrontOrigin: '80% 74%',
   zoomRearOrigin: '24% 75%',
   bodyPolygons: [
-    // Sharp rear & middle boomerang side fairing (below black seat)
+    // Sharp rear & middle boomerang side fairing (strictly below black seat, above lower black floorboard & exhaust)
     [
-      [0.215, 0.318],
-      [0.285, 0.312],
-      [0.455, 0.422],
-      [0.578, 0.535],
-      [0.648, 0.595],
-      [0.605, 0.685],
+      [0.215, 0.285],
+      [0.292, 0.308],
+      [0.458, 0.418],
+      [0.585, 0.532],
+      [0.652, 0.592],
+      [0.608, 0.685],
       [0.495, 0.635],
-      [0.375, 0.505],
-      [0.248, 0.388],
+      [0.372, 0.502],
+      [0.242, 0.382],
+    ],
+    // Painted handlebar center cowling
+    [
+      [0.596, 0.205],
+      [0.668, 0.205],
+      [0.672, 0.288],
+      [0.602, 0.292],
     ],
     // Front aggressive fairing cowling
     [
-      [0.618, 0.305],
+      [0.638, 0.285],
       [0.715, 0.268],
       [0.798, 0.352],
       [0.828, 0.468],
@@ -543,17 +638,23 @@ const VISUAL_AEROX: BikeVisualTemplate = {
     ],
     // Front fender
     [
-      [0.768, 0.542],
-      [0.825, 0.535],
+      [0.768, 0.535],
+      [0.825, 0.532],
       [0.865, 0.578],
       [0.860, 0.598],
       [0.795, 0.578],
     ],
   ],
+  emblemBoxes: [
+    [0.338, 0.340, 0.452, 0.428],
+    [0.714, 0.286, 0.765, 0.332],
+    [0.766, 0.438, 0.796, 0.484],
+  ],
 };
 
 const VISUAL_PCX: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_pcx160_1795763449497.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_pcx160_1795780344018.jpg',
   frontWheel: {
     outer: { cx: 0.783, cy: 0.785, rx: 0.088, ry: 0.138 },
     excludes: [{ cx: 0.798, cy: 0.775, rx: 0.046, ry: 0.072 }],
@@ -599,12 +700,16 @@ const VISUAL_PCX: BikeVisualTemplate = {
     ],
   ],
   bodyExcludes: [
-    { cx: 0.778, cy: 0.462, rx: 0.058, ry: 0.052, rot: 0.32 },
+    { cx: 0.778, cy: 0.462, rx: 0.062, ry: 0.056, rot: 0.32 },
+  ],
+  emblemBoxes: [
+    [0.205, 0.412, 0.270, 0.466],
   ],
 };
 
 const VISUAL_ADV: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_adv160_1795764200078.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_adv160_1795780284549.jpg',
   frontWheel: {
     outer: { cx: 0.744, cy: 0.778, rx: 0.082, ry: 0.13 },
     excludes: [{ cx: 0.75, cy: 0.778, rx: 0.044, ry: 0.068 }],
@@ -649,12 +754,16 @@ const VISUAL_ADV: BikeVisualTemplate = {
     ],
   ],
   bodyExcludes: [
-    { cx: 0.718, cy: 0.435, rx: 0.055, ry: 0.058, rot: 0.48 },
+    { cx: 0.718, cy: 0.435, rx: 0.058, ry: 0.062, rot: 0.48 },
+  ],
+  emblemBoxes: [
+    [0.268, 0.418, 0.322, 0.468],
   ],
 };
 
 const VISUAL_XMAX: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_xmax250_1795763454512.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_xmax250_1795780373959.jpg',
   frontWheel: {
     outer: { cx: 0.788, cy: 0.775, rx: 0.085, ry: 0.135 },
     excludes: [{ cx: 0.788, cy: 0.775, rx: 0.047, ry: 0.072 }],
@@ -699,12 +808,19 @@ const VISUAL_XMAX: BikeVisualTemplate = {
     ],
   ],
   bodyExcludes: [
-    { cx: 0.752, cy: 0.428, rx: 0.048, ry: 0.048, rot: 0.28 },
+    { cx: 0.752, cy: 0.428, rx: 0.052, ry: 0.052, rot: 0.28 },
+  ],
+  emblemBoxes: [
+    [0.222, 0.418, 0.280, 0.476],
+    [0.392, 0.552, 0.548, 0.642],
+    [0.642, 0.300, 0.698, 0.352],
+    [0.630, 0.448, 0.662, 0.492],
   ],
 };
 
 const VISUAL_LEXI: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_lexi155_1795764203449.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_lexi155_1795780375530.jpg',
   frontWheel: {
     outer: { cx: 0.8, cy: 0.77, rx: 0.088, ry: 0.138 },
     excludes: [{ cx: 0.795, cy: 0.768, rx: 0.046, ry: 0.072 }],
@@ -752,6 +868,8 @@ const VISUAL_LEXI: BikeVisualTemplate = {
 
 const VISUAL_FILANO: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_filano_1795764200177.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_filano_1795780374660.jpg',
+  maskExcludeBoxes: [[0.48, 0.03, 0.72, 0.175]],
   frontWheel: {
     outer: { cx: 0.775, cy: 0.788, rx: 0.075, ry: 0.118 },
     excludes: [{ cx: 0.77, cy: 0.79, rx: 0.038, ry: 0.062 }],
@@ -801,6 +919,7 @@ const VISUAL_FILANO: BikeVisualTemplate = {
 
 const VISUAL_FAZZIO: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_fazzio_1795764203013.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_fazzio_1795780404649.jpg',
   frontWheel: {
     outer: { cx: 0.746, cy: 0.795, rx: 0.072, ry: 0.118 },
     excludes: [{ cx: 0.738, cy: 0.795, rx: 0.038, ry: 0.062 }],
@@ -850,6 +969,7 @@ const VISUAL_FAZZIO: BikeVisualTemplate = {
 
 const VISUAL_MIO_M3: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_miom3_1795764205190.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_miom3_1795780405625.jpg',
   // Faces LEFT
   frontWheel: {
     outer: { cx: 0.232, cy: 0.73, rx: 0.09, ry: 0.135 },
@@ -897,6 +1017,7 @@ const VISUAL_MIO_M3: BikeVisualTemplate = {
 
 const VISUAL_MIO_SPORTY: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_mio_sporty_1795765549937.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_mio_sporty_1795780407679.jpg',
   frontWheel: {
     outer: { cx: 0.79, cy: 0.76, rx: 0.092, ry: 0.142 },
     excludes: [{ cx: 0.798, cy: 0.76, rx: 0.042, ry: 0.064 }],
@@ -941,6 +1062,7 @@ const VISUAL_MIO_SPORTY: BikeVisualTemplate = {
 
 const VISUAL_VESPA: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_vespa_sprint150_1795763451889.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vespa_1795780408277.jpg',
   frontWheel: { outer: { cx: 0.703, cy: 0.788, rx: 0.072, ry: 0.116 } },
   rearWheel: { outer: { cx: 0.285, cy: 0.715, rx: 0.058, ry: 0.098 } },
   zoomFrontOrigin: '71% 79%',
@@ -974,6 +1096,14 @@ const VISUAL_VESPA: BikeVisualTemplate = {
       [0.568, 0.725],
       [0.578, 0.515],
     ],
+    // Vespa painted handlebar headlamp cowl (batok kotak)
+    [
+      [0.545, 0.175],
+      [0.612, 0.168],
+      [0.642, 0.205],
+      [0.618, 0.268],
+      [0.548, 0.258],
+    ],
     // Vespa front fender
     [
       [0.625, 0.635],
@@ -986,12 +1116,19 @@ const VISUAL_VESPA: BikeVisualTemplate = {
     ],
   ],
   bodyExcludes: [
-    { cx: 0.616, cy: 0.472, rx: 0.024, ry: 0.056, rot: -0.32 },
+    { cx: 0.616, cy: 0.472, rx: 0.025, ry: 0.058, rot: -0.32 },
+    { cx: 0.628, cy: 0.232, rx: 0.024, ry: 0.036, rot: 0.05 },
+  ],
+  emblemBoxes: [
+    [0.572, 0.335, 0.628, 0.382],
+    [0.618, 0.315, 0.652, 0.360],
+    [0.214, 0.545, 0.255, 0.582],
   ],
 };
 
 const VISUAL_SUPRAX: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_suprax125_1795764206480.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_suprax125_1795780409977.jpg',
   frontWheel: {
     outer: { cx: 0.782, cy: 0.702, rx: 0.102, ry: 0.158 },
     excludes: [{ cx: 0.778, cy: 0.702, rx: 0.048, ry: 0.074 }],
@@ -1006,44 +1143,59 @@ const VISUAL_SUPRAX: BikeVisualTemplate = {
   zoomFrontOrigin: '78% 70%',
   zoomRearOrigin: '27% 68%',
   bodyPolygons: [
-    // Rear side fairing (below black seat)
+    // Rear side fairing & mid body (strictly below black seat, above chrome exhaust & black engine)
     [
-      [0.205, 0.425],
-      [0.275, 0.405],
+      [0.195, 0.365],
+      [0.258, 0.388],
       [0.445, 0.468],
-      [0.545, 0.562],
+      [0.548, 0.558],
       [0.468, 0.592],
       [0.372, 0.535],
-      [0.248, 0.478],
+      [0.242, 0.455],
+    ],
+    // Painted handlebar headlamp cowl (batok kepala)
+    [
+      [0.598, 0.148],
+      [0.645, 0.158],
+      [0.672, 0.248],
+      [0.608, 0.252],
     ],
     // Front legshield & sayap samping
     [
-      [0.615, 0.302],
+      [0.612, 0.292],
       [0.688, 0.308],
       [0.742, 0.415],
       [0.695, 0.495],
-      [0.625, 0.725],
-      [0.555, 0.665],
-      [0.555, 0.515],
-      [0.615, 0.425],
+      [0.628, 0.728],
+      [0.555, 0.668],
+      [0.552, 0.512],
+      [0.612, 0.422],
     ],
     // Front fender
     [
-      [0.695, 0.488],
+      [0.692, 0.488],
       [0.768, 0.448],
       [0.838, 0.478],
-      [0.858, 0.515],
+      [0.862, 0.518],
       [0.798, 0.502],
       [0.715, 0.515],
     ],
   ],
   bodyExcludes: [
-    { cx: 0.702, cy: 0.388, rx: 0.035, ry: 0.032, rot: 0.45 },
+    { cx: 0.702, cy: 0.385, rx: 0.038, ry: 0.034, rot: 0.45 },
+    { cx: 0.662, cy: 0.205, rx: 0.025, ry: 0.042, rot: -0.35 },
+  ],
+  emblemBoxes: [
+    // "SUPRA X 125 FI" decal
+    [0.238, 0.388, 0.342, 0.468],
+    // Honda Wing + "FI" on front sayap
+    [0.618, 0.398, 0.688, 0.492],
   ],
 };
 
 const VISUAL_MXKING: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_yamaha_mxking_1795763454750.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_mxking_1795780434401.jpg',
   frontWheel: {
     outer: { cx: 0.78, cy: 0.735, rx: 0.104, ry: 0.168 },
     excludes: [{ cx: 0.78, cy: 0.735, rx: 0.056, ry: 0.092 }],
@@ -1076,6 +1228,13 @@ const VISUAL_MXKING: BikeVisualTemplate = {
       [0.468, 0.515],
       [0.545, 0.422],
     ],
+    // Painted handlebar headlamp cap (batok kepala)
+    [
+      [0.618, 0.148],
+      [0.682, 0.158],
+      [0.705, 0.245],
+      [0.625, 0.252],
+    ],
     // Front fender
     [
       [0.728, 0.525],
@@ -1087,12 +1246,19 @@ const VISUAL_MXKING: BikeVisualTemplate = {
     ],
   ],
   bodyExcludes: [
-    { cx: 0.725, cy: 0.462, rx: 0.055, ry: 0.025, rot: -0.25 },
+    { cx: 0.715, cy: 0.462, rx: 0.052, ry: 0.028, rot: -0.25 },
+    { cx: 0.688, cy: 0.228, rx: 0.032, ry: 0.040, rot: -0.35 },
+  ],
+  emblemBoxes: [
+    [0.242, 0.348, 0.368, 0.458],
+    [0.482, 0.472, 0.622, 0.598],
+    [0.638, 0.412, 0.674, 0.456],
   ],
 };
 
 const VISUAL_SATRIA: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_suzuki_satria150_1795764206919.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_satria150_1795780437226.jpg',
   frontWheel: {
     outer: { cx: 0.745, cy: 0.728, rx: 0.102, ry: 0.168 },
     excludes: [{ cx: 0.738, cy: 0.728, rx: 0.058, ry: 0.092 }],
@@ -1143,6 +1309,7 @@ const VISUAL_SATRIA: BikeVisualTemplate = {
 
 const VISUAL_SUPERCUB: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_supercub_1795764208144.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_supercub_1795780439342.jpg',
   frontWheel: {
     outer: { cx: 0.808, cy: 0.702, rx: 0.102, ry: 0.155 },
     excludes: [{ cx: 0.808, cy: 0.702, rx: 0.048, ry: 0.074 }],
@@ -1188,6 +1355,7 @@ const VISUAL_SUPERCUB: BikeVisualTemplate = {
 
 const VISUAL_NINJA: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_kawasaki_zx25r_1795763452788.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_zx25r_1795780441173.jpg',
   frontWheel: {
     outer: { cx: 0.788, cy: 0.735, rx: 0.115, ry: 0.188 },
     excludes: [{ cx: 0.788, cy: 0.735, rx: 0.068, ry: 0.112 }],
@@ -1199,51 +1367,64 @@ const VISUAL_NINJA: BikeVisualTemplate = {
   zoomFrontOrigin: '79% 74%',
   zoomRearOrigin: '19% 68%',
   bodyPolygons: [
-    // Tail fairing
+    // Tail fairing (strictly below pillion & rider seats)
     [
-      [0.135, 0.285],
-      [0.225, 0.285],
-      [0.325, 0.385],
-      [0.265, 0.412],
-      [0.165, 0.345],
+      [0.135, 0.208],
+      [0.228, 0.248],
+      [0.268, 0.355],
+      [0.215, 0.355],
+      [0.148, 0.255],
     ],
-    // Fuel tank
+    // Sculpted fuel tank
     [
       [0.392, 0.282],
-      [0.448, 0.185],
-      [0.548, 0.182],
+      [0.448, 0.175],
+      [0.548, 0.175],
       [0.592, 0.245],
       [0.495, 0.325],
       [0.415, 0.335],
     ],
-    // Full front & side supersport fairing (excludes clear windscreen, headlight & black engine block)
+    // Full front & side supersport fairing + belly pan (strictly below clear windscreen, excluding headlight, turn signal & black engine)
     [
-      [0.525, 0.325],
+      [0.515, 0.328],
       [0.648, 0.228],
       [0.798, 0.258],
       [0.868, 0.375],
-      [0.838, 0.425],
-      [0.688, 0.465],
-      [0.625, 0.785],
-      [0.442, 0.745],
-      [0.495, 0.525],
+      [0.842, 0.428],
+      [0.688, 0.468],
+      [0.632, 0.818],
+      [0.442, 0.752],
+      [0.492, 0.525],
     ],
     // Front fender
     [
-      [0.735, 0.505],
-      [0.818, 0.482],
-      [0.885, 0.502],
+      [0.742, 0.498],
+      [0.818, 0.478],
+      [0.882, 0.502],
       [0.855, 0.525],
-      [0.768, 0.538],
+      [0.768, 0.535],
     ],
   ],
   bodyExcludes: [
-    { cx: 0.798, cy: 0.335, rx: 0.058, ry: 0.036, rot: 0.22 },
+    // Twin LED headlight glass
+    { cx: 0.798, cy: 0.335, rx: 0.062, ry: 0.040, rot: 0.22 },
+    // Side clear turn signal lens
+    { cx: 0.682, cy: 0.462, rx: 0.032, ry: 0.036, rot: -0.35 },
+  ],
+  emblemBoxes: [
+    // "Ninja" tank logo
+    [0.475, 0.188, 0.545, 0.232],
+    // "ZX-25R" side fairing & tail decals
+    [0.578, 0.362, 0.718, 0.432],
+    [0.165, 0.232, 0.225, 0.288],
+    // "Kawasaki" lower belly-pan logo
+    [0.478, 0.685, 0.598, 0.798],
   ],
 };
 
 const VISUAL_CRF: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_honda_crf_supermoto_1795763453685.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_crf_1795780440500.jpg',
   frontWheel: {
     outer: { cx: 0.784, cy: 0.722, rx: 0.092, ry: 0.148 },
     excludes: [{ cx: 0.784, cy: 0.722, rx: 0.068, ry: 0.108 }],
