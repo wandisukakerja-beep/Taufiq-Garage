@@ -203,19 +203,19 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
               </div>
             </div>
 
-            <div className="pointer-events-none absolute top-4 left-4 z-10 rounded-md bg-zinc-950/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
+            <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 max-w-[44%] truncate rounded-md bg-zinc-950/85 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs sm:top-4 sm:left-4 sm:max-w-none sm:px-2.5 sm:py-1 sm:text-xs">
               Before · Standar Ori
             </div>
-            <div className="pointer-events-none absolute top-4 right-4 z-10 rounded-md bg-white/95 px-2.5 py-1 text-xs font-medium text-zinc-900 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs">
-              After · Body {activeBodyColor.shortName} · Velg {activeRimColor.shortName}
+            <div className="pointer-events-none absolute top-2.5 right-2.5 z-10 max-w-[48%] truncate rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-medium text-zinc-900 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs sm:top-4 sm:right-4 sm:max-w-none sm:px-2.5 sm:py-1 sm:text-xs">
+              After · {activeBodyColor.shortName} · {activeRimColor.shortName}
             </div>
           </>
         )}
 
         {/* HD Lightbox & Download Buttons */}
         <div
-          className={`absolute right-4 z-20 flex items-center gap-1.5 ${
-            mode === 'split' ? 'bottom-4' : 'top-4'
+          className={`absolute right-2.5 z-20 flex items-center gap-1.5 sm:right-4 ${
+            mode === 'split' ? 'bottom-2.5 sm:bottom-4' : 'top-2.5 sm:top-4'
           }`}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -224,7 +224,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
             onClick={() => setLightboxOpen(true)}
             aria-label="Perbesar tampilan Super HD"
             title="Perbesar Layar Penuh HD"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs transition-colors hover:bg-zinc-950 hover:text-white whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/95 px-2 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs transition-colors hover:bg-zinc-950 hover:text-white whitespace-nowrap sm:h-9 sm:px-2.5"
           >
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Layar Penuh HD</span>
@@ -234,7 +234,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
             onClick={handleDownload}
             aria-label="Unduh gambar simulasi HD"
             title="Unduh Gambar HD"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs transition-colors hover:bg-zinc-950 hover:text-white whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/95 px-2 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-200/90 backdrop-blur-xs transition-colors hover:bg-zinc-950 hover:text-white whitespace-nowrap sm:h-9 sm:px-2.5"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Unduh</span>
@@ -243,7 +243,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
 
         {/* Bottom Caption */}
         {mode !== 'split' && (
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex flex-wrap items-center gap-2 rounded-md bg-white/95 px-3 py-1.5 text-xs text-zinc-700 shadow-xs ring-1 ring-zinc-200/80 backdrop-blur-xs">
+          <div className="pointer-events-none absolute right-2.5 bottom-2.5 left-2.5 z-10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-white/95 px-2.5 py-1 text-[11px] text-zinc-700 shadow-xs ring-1 ring-zinc-200/80 backdrop-blur-xs sm:right-auto sm:bottom-4 sm:left-4 sm:px-3 sm:py-1.5 sm:text-xs">
             <span className="font-semibold text-zinc-950">
               {bike.shortName} ({generation.years})
             </span>
@@ -274,18 +274,18 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
       </div>
 
       {/* Studio Mode Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div
           role="tablist"
           aria-label="Mode tampilan simulasi"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-zinc-200/75 p-1"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-zinc-200/75 p-1 sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'single'}
             onClick={() => onModeChange('single')}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:min-h-[38px] sm:px-3.5 ${
               mode === 'single'
                 ? 'bg-white text-zinc-950 shadow-xs'
                 : 'text-zinc-600 hover:text-zinc-950'
@@ -300,14 +300,14 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
             role="tab"
             aria-selected={mode === 'split'}
             onClick={() => onModeChange('split')}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:min-h-[38px] sm:px-3.5 ${
               mode === 'split'
                 ? 'bg-white text-zinc-950 shadow-xs'
                 : 'text-zinc-600 hover:text-zinc-950'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            Geser Before / After
+            Before / After
           </button>
 
           <button
@@ -315,7 +315,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
             role="tab"
             aria-selected={mode === 'zoom-front'}
             onClick={() => onModeChange('zoom-front')}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:min-h-[38px] sm:px-3.5 ${
               mode === 'zoom-front'
                 ? 'bg-white text-zinc-950 shadow-xs'
                 : 'text-zinc-600 hover:text-zinc-950'
@@ -330,7 +330,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
             role="tab"
             aria-selected={mode === 'zoom-rear'}
             onClick={() => onModeChange('zoom-rear')}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:min-h-[38px] sm:px-3.5 ${
               mode === 'zoom-rear'
                 ? 'bg-white text-zinc-950 shadow-xs'
                 : 'text-zinc-600 hover:text-zinc-950'
@@ -414,7 +414,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
                 </button>
               </div>
             </div>
-            <div className="aspect-[3/2] max-h-[78vh] w-full overflow-hidden bg-white">
+            <div className="aspect-[3/2] max-h-[75dvh] w-full overflow-hidden bg-white">
               <img
                 src={afterSrc}
                 alt={`Preview HD ${bikeFullLabel}`}

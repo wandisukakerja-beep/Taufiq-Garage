@@ -254,7 +254,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+        className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
@@ -406,7 +406,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     id="order-bike"
                     value={selectedBike.id}
                     onChange={(e) => handleBikeChange(e.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
                   >
                     {BIKE_MODELS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -427,7 +427,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     id="order-gen"
                     value={selectedGen.id}
                     onChange={(e) => setGenId(e.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
                   >
                     {selectedBike.generations.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -549,7 +549,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       if (nameError) setNameError(false);
                     }}
                     placeholder="Contoh: Reza Pratama"
-                    className={`mt-1.5 h-10 w-full rounded-xl border bg-zinc-50 px-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:bg-white focus:outline-none ${
+                    className={`mt-1.5 h-11 w-full rounded-xl border bg-zinc-50 px-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:bg-white focus:outline-none sm:h-10 sm:text-xs ${
                       nameError
                         ? 'border-red-500 ring-1 ring-red-500'
                         : 'border-zinc-200 focus:border-zinc-950'
@@ -576,7 +576,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     value={customerCity}
                     onChange={(e) => setCustomerCity(e.target.value)}
                     placeholder="Contoh: Bandung / Jakarta"
-                    className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
                   />
                 </div>
               </div>
@@ -595,7 +595,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Contoh: Mau sekalian cat kaliper rem, rencana antar motor hari Sabtu..."
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:text-xs"
                 />
               </div>
             </div>

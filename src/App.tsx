@@ -285,13 +285,13 @@ export default function App() {
     <div className="min-h-screen bg-[#F3F4F6] text-zinc-950">
       {/* Centered Masthead Header with 4 Equal-Size HD Circular Logos */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/95 shadow-2xs backdrop-blur-md">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
-          {/* Left Zone: Circular MABS.CO Logo (Exact h-12 w-12) + Desktop Nav */}
+        <div className="mx-auto grid max-w-[1280px] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2.5 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-6 lg:px-8">
+          {/* Left Zone: Circular MABS.CO Logo + Desktop Nav */}
           <div className="flex items-center gap-4 min-w-0">
             <a
               href="#simulasi"
               aria-label="Backyard Garage Beranda"
-              className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 lg:h-12 lg:w-12"
+              className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10 lg:h-12 lg:w-12"
             >
               <img
                 src={BACKYARD_LOGO_SRC}
@@ -335,19 +335,19 @@ export default function App() {
           {/* Center Zone: Centered Brand Title + #TIKUKUR n BALATER WORKS */}
           <a
             href="#simulasi"
-            className="flex flex-col items-center text-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950"
+            className="flex min-w-0 flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 sm:whitespace-nowrap sm:shrink-0"
           >
-            <span className="font-display text-base font-extrabold tracking-tight text-zinc-950 sm:text-xl">
+            <span className="truncate font-display text-[13px] font-extrabold tracking-tight text-zinc-950 sm:text-lg lg:text-xl">
               BACKYARD GARAGE{' '}
               <span className="font-semibold text-zinc-500">by Taufiq</span>
             </span>
-            <span className="mt-0.5 font-mono text-[10px] font-semibold tracking-widest text-zinc-600 sm:text-xs">
+            <span className="mt-0.5 truncate font-mono text-[9px] font-semibold tracking-wider text-zinc-600 sm:text-xs sm:tracking-widest">
               #TIKUKUR n BALATER WORKS
             </span>
           </a>
 
           {/* Right Zone: Equal-Size Circular Made in Indonesia + JABIL + PTS + Actions */}
-          <div className="flex items-center justify-end gap-2 sm:gap-2.5">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
             {/* Aligned Circular Seals (Exact same size as Left Logo: h-10 w-10 on md, h-12 w-12 on lg+) */}
             <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
               <div
@@ -385,7 +385,7 @@ export default function App() {
               onClick={() => setSpecModalOpen(true)}
               aria-label="Catatan Bengkel"
               title="Catatan Bengkel Tersimpan"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 shrink-0"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 shrink-0 sm:h-10 sm:w-10"
             >
               <Bookmark className="h-4 w-4" aria-hidden="true" />
               {savedBuilds.length > 0 && (
@@ -398,12 +398,64 @@ export default function App() {
             <button
               type="button"
               onClick={() => setOrderModalOpen(true)}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 whitespace-nowrap shrink-0 sm:px-4"
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4 sm:py-2"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Order</span>
             </button>
           </div>
+        </div>
+
+        {/* Mobile Compact Sub-Bar: Equal-Size Partner Logos + Quick Nav Links */}
+        <div className="flex items-center justify-between gap-3 border-t border-zinc-100 bg-zinc-50/90 px-3 py-1.5 md:hidden">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div
+              title="Made in Indonesia"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white"
+            >
+              <MadeInIndonesiaLogo className="h-8 w-8" />
+            </div>
+            <div
+              title="JABIL"
+              className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
+            >
+              <img
+                src={JABIL_LOGO_SRC}
+                alt="Logo Bulat HD JABIL"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.13] rounded-full object-cover"
+              />
+            </div>
+            <div
+              title="PTS"
+              className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
+            >
+              <img
+                src={PTS_LOGO_SRC}
+                alt="Logo Bulat HD PTS"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.03] rounded-full object-cover"
+              />
+            </div>
+          </div>
+
+          <nav
+            aria-label="Navigasi cepat mobile"
+            className="no-scrollbar flex items-center gap-3 overflow-x-auto text-[11px] font-medium text-zinc-600"
+          >
+            <a href="#simulasi" className="whitespace-nowrap hover:text-zinc-950">
+              Simulasi
+            </a>
+            <a href="#bandingkan" className="whitespace-nowrap hover:text-zinc-950">
+              Bandingkan
+            </a>
+            <a href="#galeri" className="whitespace-nowrap hover:text-zinc-950">
+              Galeri
+            </a>
+            <a href="#resep" className="whitespace-nowrap hover:text-zinc-950">
+              Resep
+            </a>
+          </nav>
         </div>
       </header>
 
@@ -428,9 +480,9 @@ export default function App() {
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Search Motor */}
-                  <div className="relative">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+                  {/* Search Motor (16px on mobile prevents iOS Safari zoom) */}
+                  <div className="relative w-full sm:w-56">
                     <Search
                       className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
                       aria-hidden="true"
@@ -441,15 +493,15 @@ export default function App() {
                       onChange={(e) => setBikeSearch(e.target.value)}
                       placeholder="Cari BeAT 2015, NMAX, Vario..."
                       aria-label="Cari nama atau tahun motor"
-                      className="h-[36px] w-52 rounded-lg border border-white/15 bg-white/10 pr-3 pl-8 text-xs text-white placeholder:text-zinc-400 focus:border-white/40 focus:bg-white/15 focus:outline-none sm:w-56"
+                      className="h-[40px] w-full rounded-lg border border-white/15 bg-white/10 pr-3 pl-8 text-base text-white placeholder:text-zinc-400 focus:border-white/40 focus:bg-white/15 focus:outline-none sm:h-[36px] sm:text-xs"
                     />
                   </div>
 
-                  {/* Category Tabs */}
+                  {/* Category Tabs (Smooth touch horizontal scroll on phone) */}
                   <div
                     role="tablist"
                     aria-label="Filter kategori motor"
-                    className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white/10 p-1"
+                    className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-white/10 p-1 sm:inline-flex sm:flex-wrap"
                   >
                     {BIKE_CATEGORIES.map((cat) => (
                       <button
@@ -458,7 +510,7 @@ export default function App() {
                         role="tab"
                         aria-selected={bikeCategory === cat}
                         onClick={() => setBikeCategory(cat)}
-                        className={`min-h-[30px] rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                        className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                           bikeCategory === cat
                             ? 'bg-white text-zinc-950 shadow-xs'
                             : 'text-zinc-300 hover:text-white'
@@ -533,7 +585,7 @@ export default function App() {
                   <div
                     role="tablist"
                     aria-label={`Pilih tahun generasi ${selectedBike.name}`}
-                    className="flex flex-wrap items-center gap-1.5"
+                    className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:pb-0"
                   >
                     {selectedBike.generations.map((gen) => {
                       const isGenActive = selectedGeneration.id === gen.id;
@@ -1135,8 +1187,8 @@ export default function App() {
         </section>
       </main>
 
-      {/* Footer with 4 Equal-Size HD Circular Logos */}
-      <footer className="border-t border-zinc-200/80 bg-white py-10">
+      {/* Footer with 4 Equal-Size HD Circular Logos (extra bottom padding on mobile for sticky Order bar) */}
+      <footer className="border-t border-zinc-200/80 bg-white pt-10 pb-24 lg:pb-10">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200">
@@ -1201,6 +1253,43 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Sticky Mobile Bottom Quick-Order Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/90 bg-white/95 px-3.5 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex shrink-0 items-center">
+              <span
+                className="h-6 w-6 rounded-full ring-2 ring-white shadow-xs"
+                style={{ background: activeBodyColor.swatchGradient }}
+                aria-hidden="true"
+              />
+              <span
+                className="-ml-2 h-6 w-6 rounded-full ring-2 ring-white shadow-xs"
+                style={{ background: activeRimColor.swatchGradient }}
+                aria-hidden="true"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-zinc-950">
+                {selectedBike.shortName} ({selectedGeneration.years})
+              </p>
+              <p className="truncate text-[11px] text-zinc-500">
+                {activeBodyColor.shortName} · Velg {activeRimColor.shortName}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOrderModalOpen(true)}
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] whitespace-nowrap"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+            Order via WA
+          </button>
+        </div>
+      </div>
 
       {/* Saved Builds & Workshop Note Modal */}
       <SpecModal
