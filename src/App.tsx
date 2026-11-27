@@ -17,7 +17,8 @@ import {
   BikeCategory,
   BikeGeneration,
   BikeModel,
-  MABS_TALENT_LOGO_SRC,
+  JABIL_LOGO_SRC,
+  PTS_LOGO_SRC,
 } from './data/bikes';
 import {
   BODY_COLORS,
@@ -282,21 +283,21 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] text-zinc-950">
-      {/* Centered Masthead Header with Circular Backyard Garage, Made in Indonesia, and MABS. TALENT Logos */}
+      {/* Centered Masthead Header with 4 Equal-Size HD Circular Logos */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/95 shadow-2xs backdrop-blur-md">
         <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
-          {/* Left Zone: Circular Bird Painting Logo + Desktop Nav */}
+          {/* Left Zone: Circular MABS.CO Logo (Exact h-12 w-12) + Desktop Nav */}
           <div className="flex items-center gap-4 min-w-0">
             <a
               href="#simulasi"
               aria-label="Backyard Garage Beranda"
-              className="shrink-0 rounded-full ring-2 ring-zinc-900/10 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+              className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 lg:h-12 lg:w-12"
             >
               <img
                 src={BACKYARD_LOGO_SRC}
                 alt="Logo Bulat MABS.CO Bicycle & Solution"
                 referrerPolicy="no-referrer"
-                className="h-12 w-12 rounded-full bg-white object-cover sm:h-14 sm:w-14"
+                className="h-full w-full rounded-full object-cover"
               />
             </a>
 
@@ -345,22 +346,36 @@ export default function App() {
             </span>
           </a>
 
-          {/* Right Zone: Circular Made in Indonesia + Circular MABS. TALENT + Order CTA */}
+          {/* Right Zone: Equal-Size Circular Made in Indonesia + JABIL + PTS + Actions */}
           <div className="flex items-center justify-end gap-2 sm:gap-2.5">
-            {/* Paired Circular Seals: Made in Indonesia + MABS. TALENT */}
-            <div className="hidden md:flex items-center gap-2 shrink-0">
-              <div title="Made in Indonesia" className="shrink-0">
-                <MadeInIndonesiaLogo className="h-10 w-10 sm:h-11 sm:w-11" />
+            {/* Aligned Circular Seals (Exact same size as Left Logo: h-10 w-10 on md, h-12 w-12 on lg+) */}
+            <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
+              <div
+                title="Made in Indonesia"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white lg:h-12 lg:w-12"
+              >
+                <MadeInIndonesiaLogo className="h-10 w-10 lg:h-12 lg:w-12" />
               </div>
               <div
-                title="MABS. TALENT"
-                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white shadow-2xs sm:h-11 sm:w-11"
+                title="JABIL"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 lg:h-12 lg:w-12"
               >
                 <img
-                  src={MABS_TALENT_LOGO_SRC}
-                  alt="Logo Bulat MABS. TALENT"
+                  src={JABIL_LOGO_SRC}
+                  alt="Logo Bulat HD JABIL"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full rounded-full object-cover"
+                  className="h-full w-full scale-[1.13] rounded-full object-cover"
+                />
+              </div>
+              <div
+                title="PTS"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 lg:h-12 lg:w-12"
+              >
+                <img
+                  src={PTS_LOGO_SRC}
+                  alt="Logo Bulat HD PTS"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full scale-[1.03] rounded-full object-cover"
                 />
               </div>
             </div>
@@ -1120,16 +1135,18 @@ export default function App() {
         </section>
       </main>
 
-      {/* Footer with Circular Backyard Garage, Made in Indonesia, and MABS. TALENT Logos */}
+      {/* Footer with 4 Equal-Size HD Circular Logos */}
       <footer className="border-t border-zinc-200/80 bg-white py-10">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-3.5">
-            <img
-              src={BACKYARD_LOGO_SRC}
-              alt="Logo Bulat MABS.CO Bicycle & Solution"
-              referrerPolicy="no-referrer"
-              className="h-13 w-13 shrink-0 rounded-full border border-zinc-200 bg-white object-cover"
-            />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200">
+              <img
+                src={BACKYARD_LOGO_SRC}
+                alt="Logo Bulat MABS.CO Bicycle & Solution"
+                referrerPolicy="no-referrer"
+                className="h-full w-full rounded-full object-cover"
+              />
+            </div>
             <div>
               <p className="font-display text-sm font-bold text-zinc-950">
                 BACKYARD GARAGE <span className="font-medium text-zinc-500">by Taufiq</span>
@@ -1143,26 +1160,42 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right: Circular Made in Indonesia + Circular MABS. TALENT Side by Side */}
-          <div className="flex items-center gap-3">
-            <div className="text-right">
+          {/* Right: Equal-Size Circular Made in Indonesia + JABIL + PTS Side by Side */}
+          <div className="flex items-center gap-2.5">
+            <div className="mr-1 text-right">
               <p className="text-xs font-semibold text-zinc-900">
                 Made in Indonesia
               </p>
               <p className="text-[11px] text-zinc-500">
-                Collab · MABS. TALENT
+                JABIL · PTS
               </p>
             </div>
-            <MadeInIndonesiaLogo className="h-12 w-12 shrink-0" />
             <div
-              title="MABS. TALENT"
-              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white shadow-2xs"
+              title="Made in Indonesia"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white"
+            >
+              <MadeInIndonesiaLogo className="h-12 w-12" />
+            </div>
+            <div
+              title="JABIL"
+              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
             >
               <img
-                src={MABS_TALENT_LOGO_SRC}
-                alt="Logo Bulat MABS. TALENT"
+                src={JABIL_LOGO_SRC}
+                alt="Logo Bulat HD JABIL"
                 referrerPolicy="no-referrer"
-                className="h-full w-full rounded-full object-cover"
+                className="h-full w-full scale-[1.13] rounded-full object-cover"
+              />
+            </div>
+            <div
+              title="PTS"
+              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
+            >
+              <img
+                src={PTS_LOGO_SRC}
+                alt="Logo Bulat HD PTS"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.03] rounded-full object-cover"
               />
             </div>
           </div>
