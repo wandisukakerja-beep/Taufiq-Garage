@@ -17,6 +17,8 @@ import {
   BikeCategory,
   BikeGeneration,
   BikeModel,
+  INSTAGRAM_URL,
+  TIKTOK_URL,
 } from './data/bikes';
 import {
   BODY_COLORS,
@@ -38,6 +40,8 @@ import { GalleryGrid } from './components/GalleryGrid';
 import { SavedBuild, SpecModal } from './components/SpecModal';
 import { OrderModal } from './components/OrderModal';
 import { MadeInIndonesiaLogo } from './components/MadeInIndonesiaLogo';
+import { WelcomeBanner } from './components/WelcomeBanner';
+import { InstagramIcon, TikTokIcon } from './components/SocialIcons';
 
 const CHECKLIST_ITEMS = [
   'Bawa foto simulasi HD dari BACKYARD GARAGE ini agar tone warna body & velg tidak meleset',
@@ -86,6 +90,7 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [specModalOpen, setSpecModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [welcomeBannerOpen, setWelcomeBannerOpen] = useState(true);
 
   const [savedRefs, setSavedRefs] = useState<StoredBuildRef[]>(() => {
     try {
@@ -353,14 +358,36 @@ export default function App() {
             </span>
           </a>
 
-          {/* Right Zone: Saved Builds + Order CTA */}
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
+          {/* Right Zone: Instagram & TikTok Logo-Only Redirects + Saved Builds + Order CTA */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram BACKYARD GARAGE"
+              title="Instagram @backyardgarage31"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10"
+            >
+              <InstagramIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+            </a>
+
+            <a
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok BACKYARD GARAGE"
+              title="TikTok @backyardgarage_31"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10"
+            >
+              <TikTokIcon className="h-4 w-4 sm:h-5 sm:w-5" variant="light" />
+            </a>
+
             <button
               type="button"
               onClick={() => setSpecModalOpen(true)}
               aria-label="Catatan Bengkel"
               title="Catatan Bengkel Tersimpan"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 shrink-0 sm:h-10 sm:w-10"
+              className="relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 shrink-0 sm:h-10 sm:w-10"
             >
               <Bookmark className="h-4 w-4" aria-hidden="true" />
               {savedBuilds.length > 0 && (
@@ -373,7 +400,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setOrderModalOpen(true)}
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4 sm:py-2"
+              className="inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4 sm:py-2"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Order</span>
@@ -384,7 +411,7 @@ export default function App() {
         {/* Mobile Compact Quick-Nav Bar */}
         <nav
           aria-label="Navigasi cepat mobile"
-          className="no-scrollbar flex items-center justify-center gap-5 overflow-x-auto border-t border-zinc-100 bg-zinc-50/90 px-3 py-1.5 text-xs font-medium text-zinc-600 xl:hidden"
+          className="no-scrollbar flex items-center justify-center gap-4 overflow-x-auto border-t border-zinc-100 bg-zinc-50/90 px-3 py-1.5 text-xs font-medium text-zinc-600 xl:hidden"
         >
           <a href="#simulasi" className="whitespace-nowrap hover:text-zinc-950">
             Simulasi
@@ -1162,13 +1189,37 @@ export default function App() {
             </div>
           </div>
 
-          <div className="text-center sm:text-right">
-            <p className="text-xs font-semibold text-zinc-900">
-              Made in Indonesia
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Custom Repaint Body &amp; Velg Studio
-            </p>
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
+            <div className="text-center sm:text-right">
+              <p className="text-xs font-semibold text-zinc-900">
+                Made in Indonesia
+              </p>
+              <p className="text-[11px] text-zinc-500">
+                Custom Repaint Body &amp; Velg Studio
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram BACKYARD GARAGE"
+                title="Instagram @backyardgarage31"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400"
+              >
+                <InstagramIcon className="h-5 w-5" />
+              </a>
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok BACKYARD GARAGE"
+                title="TikTok @backyardgarage_31"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400"
+              >
+                <TikTokIcon className="h-5 w-5" variant="light" />
+              </a>
+            </div>
           </div>
         </div>
       </footer>
@@ -1242,6 +1293,11 @@ export default function App() {
         initialBodyFinish={bodyFinish}
         initialRimColor={activeRimColor}
         initialRimFinish={rimFinish}
+      />
+      {/* Editorial Welcome Landing Banner on First Open */}
+      <WelcomeBanner
+        isOpen={welcomeBannerOpen}
+        onDismiss={() => setWelcomeBannerOpen(false)}
       />
     </div>
   );

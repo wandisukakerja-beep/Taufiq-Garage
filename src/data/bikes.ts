@@ -71,6 +71,14 @@ export const BACKYARD_LOGO_SRC =
 export const TAUFIQ_PHOTO_SRC =
   '/assets/aistudio/WhatsApp_Image_2026-11-27_at_14.37.37_2f630d1d.jpeg';
 
+export const TAUFIQ_BANNER_SRC =
+  '/assets/aistudio/WhatsApp_Image_2026-11-27_at_18.10.30_af6afc8b.jpeg';
+
+export const INSTAGRAM_URL =
+  'https://www.instagram.com/backyardgarage31?cnvx=MWcya2tlb2ZyM3Z3ZA==';
+
+export const TIKTOK_URL = 'https://www.tiktok.com/@backyardgarage_31';
+
 // ============================================================================
 // PRECISION BODY-ONLY POLYGON TEMPLATES FOR EACH SUPER HD STUDIO MOTORCYCLE
 // ============================================================================
