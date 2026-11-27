@@ -392,7 +392,7 @@ export const StudioViewer: React.FC<StudioViewerProps> = ({
                   {bikeFullLabel} · Body {activeBodyColor.name} · Velg {activeRimColor.name}
                 </p>
                 <p className="text-xs text-zinc-500">
-                  BACKYARD GARAGE by Taufiq · #TIKUKUR n BALATER WORKS · Made in Indonesia
+                  BACKYARD GARAGE by Taufiq · #BACKGROUNDPINKWORKS · Made in Indonesia
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">

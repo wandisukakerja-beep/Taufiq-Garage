@@ -478,7 +478,7 @@ export async function downloadSimulationHD(
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.fillText(
-    'BACKYARD GARAGE by Taufiq  ·  #TIKUKUR n BALATER WORKS',
+    'BACKYARD GARAGE by Taufiq  ·  #BACKGROUNDPINKWORKS',
     textStartX,
     centerY
   );

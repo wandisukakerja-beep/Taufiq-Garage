@@ -17,8 +17,6 @@ import {
   BikeCategory,
   BikeGeneration,
   BikeModel,
-  JABIL_LOGO_SRC,
-  PTS_LOGO_SRC,
 } from './data/bikes';
 import {
   BODY_COLORS,
@@ -262,7 +260,7 @@ export default function App() {
     m === 'gloss' ? 'Gloss 2K' : m === 'satin' ? 'Semi-Gloss' : 'Satin Doff';
 
   const handleQuickCopySpec = async () => {
-    const text = `BACKYARD GARAGE by Taufiq (#TIKUKUR n BALATER WORKS · MADE IN INDONESIA)\nMotor: ${selectedBike.name} — ${selectedGeneration.label} (${selectedGeneration.years}, ${selectedGeneration.rimSize})\nBody: ${activeBodyColor.name} (${finishLabelOf(bodyFinish)}) | Ref: ${activeBodyColor.codeRef}\nVelg: ${activeRimColor.name} (${finishLabelOf(rimFinish)}) | Ref: ${activeRimColor.colorCodeRef}\nPrimer Velg: ${activeRimColor.primerBase}\nPernis: ${activeRimColor.clearCoat}\nEstimasi Velg: ${activeRimColor.estimatedCost}\nWhatsApp Order: Taufiq Muhammad (082117144939)`;
+    const text = `BACKYARD GARAGE by Taufiq (#BACKGROUNDPINKWORKS · MADE IN INDONESIA)\nMotor: ${selectedBike.name} — ${selectedGeneration.label} (${selectedGeneration.years}, ${selectedGeneration.rimSize})\nBody: ${activeBodyColor.name} (${finishLabelOf(bodyFinish)}) | Ref: ${activeBodyColor.codeRef}\nVelg: ${activeRimColor.name} (${finishLabelOf(rimFinish)}) | Ref: ${activeRimColor.colorCodeRef}\nPrimer Velg: ${activeRimColor.primerBase}\nPernis: ${activeRimColor.clearCoat}\nEstimasi Velg: ${activeRimColor.estimatedCost}\nWhatsApp Order: Taufiq Muhammad (082117144939)`;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(currentBuildId);
@@ -283,23 +281,32 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] text-zinc-950">
-      {/* Centered Masthead Header with 4 Equal-Size HD Circular Logos */}
+      {/* Centered Masthead Header: Left Main Logo + Made in Indonesia Side by Side */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/95 shadow-2xs backdrop-blur-md">
         <div className="mx-auto grid max-w-[1280px] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2.5 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-6 lg:px-8">
-          {/* Left Zone: Circular MABS.CO Logo + Desktop Nav */}
-          <div className="flex items-center gap-4 min-w-0">
-            <a
-              href="#simulasi"
-              aria-label="Backyard Garage Beranda"
-              className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10 lg:h-12 lg:w-12"
-            >
-              <img
-                src={BACKYARD_LOGO_SRC}
-                alt="Logo Bulat MABS.CO Bicycle & Solution"
-                referrerPolicy="no-referrer"
-                className="h-full w-full rounded-full object-cover"
-              />
-            </a>
+          {/* Left Zone: Main Circular HD Logo + Made in Indonesia Directly on Its Right + Desktop Nav */}
+          <div className="flex items-center gap-3.5 lg:gap-5 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <a
+                href="#simulasi"
+                aria-label="Backyard Garage Beranda"
+                className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10 lg:h-12 lg:w-12"
+              >
+                <img
+                  src={BACKYARD_LOGO_SRC}
+                  alt="Logo Utama Bulat HD BACKYARD GARAGE"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full scale-[1.14] rounded-full object-cover"
+                />
+              </a>
+
+              <div
+                title="Made in Indonesia"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white sm:h-10 sm:w-10 lg:h-12 lg:w-12"
+              >
+                <MadeInIndonesiaLogo className="h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12" />
+              </div>
+            </div>
 
             <nav
               aria-label="Navigasi utama"
@@ -332,7 +339,7 @@ export default function App() {
             </nav>
           </div>
 
-          {/* Center Zone: Centered Brand Title + #TIKUKUR n BALATER WORKS */}
+          {/* Center Zone: Centered Brand Title + #BACKGROUNDPINKWORKS */}
           <a
             href="#simulasi"
             className="flex min-w-0 flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 sm:whitespace-nowrap sm:shrink-0"
@@ -342,44 +349,12 @@ export default function App() {
               <span className="font-semibold text-zinc-500">by Taufiq</span>
             </span>
             <span className="mt-0.5 truncate font-mono text-[9px] font-semibold tracking-wider text-zinc-600 sm:text-xs sm:tracking-widest">
-              #TIKUKUR n BALATER WORKS
+              #BACKGROUNDPINKWORKS
             </span>
           </a>
 
-          {/* Right Zone: Equal-Size Circular Made in Indonesia + JABIL + PTS + Actions */}
+          {/* Right Zone: Saved Builds + Order CTA */}
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
-            {/* Aligned Circular Seals (Exact same size as Left Logo: h-10 w-10 on md, h-12 w-12 on lg+) */}
-            <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
-              <div
-                title="Made in Indonesia"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white lg:h-12 lg:w-12"
-              >
-                <MadeInIndonesiaLogo className="h-10 w-10 lg:h-12 lg:w-12" />
-              </div>
-              <div
-                title="JABIL"
-                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 lg:h-12 lg:w-12"
-              >
-                <img
-                  src={JABIL_LOGO_SRC}
-                  alt="Logo Bulat HD JABIL"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full scale-[1.13] rounded-full object-cover"
-                />
-              </div>
-              <div
-                title="PTS"
-                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 lg:h-12 lg:w-12"
-              >
-                <img
-                  src={PTS_LOGO_SRC}
-                  alt="Logo Bulat HD PTS"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full scale-[1.03] rounded-full object-cover"
-                />
-              </div>
-            </div>
-
             <button
               type="button"
               onClick={() => setSpecModalOpen(true)}
@@ -406,57 +381,24 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Compact Sub-Bar: Equal-Size Partner Logos + Quick Nav Links */}
-        <div className="flex items-center justify-between gap-3 border-t border-zinc-100 bg-zinc-50/90 px-3 py-1.5 md:hidden">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div
-              title="Made in Indonesia"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white"
-            >
-              <MadeInIndonesiaLogo className="h-8 w-8" />
-            </div>
-            <div
-              title="JABIL"
-              className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
-            >
-              <img
-                src={JABIL_LOGO_SRC}
-                alt="Logo Bulat HD JABIL"
-                referrerPolicy="no-referrer"
-                className="h-full w-full scale-[1.13] rounded-full object-cover"
-              />
-            </div>
-            <div
-              title="PTS"
-              className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
-            >
-              <img
-                src={PTS_LOGO_SRC}
-                alt="Logo Bulat HD PTS"
-                referrerPolicy="no-referrer"
-                className="h-full w-full scale-[1.03] rounded-full object-cover"
-              />
-            </div>
-          </div>
-
-          <nav
-            aria-label="Navigasi cepat mobile"
-            className="no-scrollbar flex items-center gap-3 overflow-x-auto text-[11px] font-medium text-zinc-600"
-          >
-            <a href="#simulasi" className="whitespace-nowrap hover:text-zinc-950">
-              Simulasi
-            </a>
-            <a href="#bandingkan" className="whitespace-nowrap hover:text-zinc-950">
-              Bandingkan
-            </a>
-            <a href="#galeri" className="whitespace-nowrap hover:text-zinc-950">
-              Galeri
-            </a>
-            <a href="#resep" className="whitespace-nowrap hover:text-zinc-950">
-              Resep
-            </a>
-          </nav>
-        </div>
+        {/* Mobile Compact Quick-Nav Bar */}
+        <nav
+          aria-label="Navigasi cepat mobile"
+          className="no-scrollbar flex items-center justify-center gap-5 overflow-x-auto border-t border-zinc-100 bg-zinc-50/90 px-3 py-1.5 text-xs font-medium text-zinc-600 xl:hidden"
+        >
+          <a href="#simulasi" className="whitespace-nowrap hover:text-zinc-950">
+            Simulasi
+          </a>
+          <a href="#bandingkan" className="whitespace-nowrap hover:text-zinc-950">
+            Bandingkan
+          </a>
+          <a href="#galeri" className="whitespace-nowrap hover:text-zinc-950">
+            Galeri
+          </a>
+          <a href="#resep" className="whitespace-nowrap hover:text-zinc-950">
+            Resep Cat
+          </a>
+        </nav>
       </header>
 
       <main>
@@ -1187,24 +1129,32 @@ export default function App() {
         </section>
       </main>
 
-      {/* Footer with 4 Equal-Size HD Circular Logos (extra bottom padding on mobile for sticky Order bar) */}
+      {/* Footer with Equal-Size Main Circular Logo + Made in Indonesia Side by Side */}
       <footer className="border-t border-zinc-200/80 bg-white pt-10 pb-24 lg:pb-10">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200">
-              <img
-                src={BACKYARD_LOGO_SRC}
-                alt="Logo Bulat MABS.CO Bicycle & Solution"
-                referrerPolicy="no-referrer"
-                className="h-full w-full rounded-full object-cover"
-              />
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200">
+                <img
+                  src={BACKYARD_LOGO_SRC}
+                  alt="Logo Utama Bulat HD BACKYARD GARAGE"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full scale-[1.14] rounded-full object-cover"
+                />
+              </div>
+              <div
+                title="Made in Indonesia"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white"
+              >
+                <MadeInIndonesiaLogo className="h-12 w-12" />
+              </div>
             </div>
             <div>
               <p className="font-display text-sm font-bold text-zinc-950">
                 BACKYARD GARAGE <span className="font-medium text-zinc-500">by Taufiq</span>
               </p>
               <p className="font-mono text-xs text-zinc-600">
-                #TIKUKUR n BALATER WORKS
+                #BACKGROUNDPINKWORKS
               </p>
               <p className="mt-0.5 text-xs text-zinc-500">
                 Order WA: Taufiq Muhammad · 082117144939
@@ -1212,44 +1162,13 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right: Equal-Size Circular Made in Indonesia + JABIL + PTS Side by Side */}
-          <div className="flex items-center gap-2.5">
-            <div className="mr-1 text-right">
-              <p className="text-xs font-semibold text-zinc-900">
-                Made in Indonesia
-              </p>
-              <p className="text-[11px] text-zinc-500">
-                JABIL · PTS
-              </p>
-            </div>
-            <div
-              title="Made in Indonesia"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white"
-            >
-              <MadeInIndonesiaLogo className="h-12 w-12" />
-            </div>
-            <div
-              title="JABIL"
-              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
-            >
-              <img
-                src={JABIL_LOGO_SRC}
-                alt="Logo Bulat HD JABIL"
-                referrerPolicy="no-referrer"
-                className="h-full w-full scale-[1.13] rounded-full object-cover"
-              />
-            </div>
-            <div
-              title="PTS"
-              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200"
-            >
-              <img
-                src={PTS_LOGO_SRC}
-                alt="Logo Bulat HD PTS"
-                referrerPolicy="no-referrer"
-                className="h-full w-full scale-[1.03] rounded-full object-cover"
-              />
-            </div>
+          <div className="text-center sm:text-right">
+            <p className="text-xs font-semibold text-zinc-900">
+              Made in Indonesia
+            </p>
+            <p className="text-[11px] text-zinc-500">
+              Custom Repaint Body &amp; Velg Studio
+            </p>
           </div>
         </div>
       </footer>

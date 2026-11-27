@@ -200,7 +200,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
 
   const buildWhatsAppMessage = () => {
     const lines = [
-      `Halo Mas Taufiq, saya mau order repaint di *BACKYARD GARAGE* (#TIKUKUR n BALATER WORKS).`,
+      `Halo Mas Taufiq, saya mau order repaint di *BACKYARD GARAGE* (#BACKGROUNDPINKWORKS).`,
       ``,
       `*DETAIL ORDER CHECKOUT*`,
       `• No. Order: *${orderCode}*`,
@@ -260,12 +260,14 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         {/* Modal Top Header */}
         <div className="flex items-center justify-between border-b border-zinc-200/80 bg-zinc-950 px-5 py-4 text-white sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
-            <img
-              src={BACKYARD_LOGO_SRC}
-              alt="Logo Backyard Garage"
-              referrerPolicy="no-referrer"
-              className="h-10 w-10 shrink-0 rounded-full border border-white/25 bg-white object-cover"
-            />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-white">
+              <img
+                src={BACKYARD_LOGO_SRC}
+                alt="Logo Backyard Garage"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.14] rounded-full object-cover"
+              />
+            </div>
             <div className="min-w-0">
               <h2
                 id="order-modal-title"
@@ -276,7 +278,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                   : 'Order Dikonfirmasi · Screenshot Bukti Ini'}
               </h2>
               <p className="truncate font-mono text-[11px] text-zinc-300">
-                by Taufiq · #TIKUKUR n BALATER WORKS
+                by Taufiq · #BACKGROUNDPINKWORKS
               </p>
             </div>
           </div>
@@ -768,7 +770,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       {TAUFIQ_PHONE_DISPLAY}
                     </p>
                     <p className="mt-1 text-[11px] text-zinc-400">
-                      #TIKUKUR n BALATER WORKS
+                      #BACKGROUNDPINKWORKS
                     </p>
                   </div>
                 </div>

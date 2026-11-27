@@ -66,13 +66,7 @@ export const BIKE_CATEGORIES: Array<'Semua' | BikeCategory> = [
 ];
 
 export const BACKYARD_LOGO_SRC =
-  '/src/assets/images/logo_mabs_co_round_1795771594416.jpg';
-
-export const JABIL_LOGO_SRC =
-  '/src/assets/images/logo_jabil_hd_round_1795771964421.jpg';
-
-export const PTS_LOGO_SRC =
-  '/src/assets/images/logo_pts_hd_round_1795771969699.jpg';
+  '/src/assets/images/logo_sunrise_hd_round_1795774188200.jpg';
 
 export const TAUFIQ_PHOTO_SRC =
   '/assets/aistudio/WhatsApp_Image_2026-11-27_at_14.37.37_2f630d1d.jpeg';

@@ -44,7 +44,7 @@ export const SpecModal: React.FC<SpecModalProps> = ({
   const generateWorkshopNote = () => {
     const lines = [
       'BACKYARD GARAGE by Taufiq',
-      '#TIKUKUR n BALATER WORKS · MADE IN INDONESIA',
+      '#BACKGROUNDPINKWORKS · MADE IN INDONESIA',
       'Rencana Repaint Body & Velg Motor',
       '--------------------------------------------------',
       ...listToExport.map(
@@ -81,18 +81,20 @@ export const SpecModal: React.FC<SpecModalProps> = ({
       >
         <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
           <div className="flex items-center gap-3">
-            <img
-              src={BACKYARD_LOGO_SRC}
-              alt="Logo Backyard Garage"
-              referrerPolicy="no-referrer"
-              className="h-10 w-10 rounded-full border border-zinc-200 object-cover"
-            />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white">
+              <img
+                src={BACKYARD_LOGO_SRC}
+                alt="Logo Backyard Garage"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.14] rounded-full object-cover"
+              />
+            </div>
             <div>
               <h3 id="spec-modal-title" className="text-base font-semibold text-zinc-950">
                 Catatan Bengkel · BACKYARD GARAGE
               </h3>
               <p className="text-xs text-zinc-500">
-                by Taufiq · #TIKUKUR n BALATER WORKS
+                by Taufiq · #BACKGROUNDPINKWORKS
               </p>
             </div>
           </div>
