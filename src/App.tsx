@@ -294,9 +294,9 @@ export default function App() {
             >
               <img
                 src={BACKYARD_LOGO_SRC}
-                alt="Logo Bulat Backyard Garage Burung Ngecat"
+                alt="Logo Bulat MABS.CO Bicycle & Solution"
                 referrerPolicy="no-referrer"
-                className="h-11 w-11 rounded-full bg-white object-cover sm:h-12 sm:w-12"
+                className="h-12 w-12 rounded-full bg-white object-cover sm:h-14 sm:w-14"
               />
             </a>
 
@@ -1126,9 +1126,9 @@ export default function App() {
           <div className="flex items-center gap-3.5">
             <img
               src={BACKYARD_LOGO_SRC}
-              alt="Logo Bulat Backyard Garage"
+              alt="Logo Bulat MABS.CO Bicycle & Solution"
               referrerPolicy="no-referrer"
-              className="h-12 w-12 shrink-0 rounded-full border border-zinc-200 bg-white object-cover"
+              className="h-13 w-13 shrink-0 rounded-full border border-zinc-200 bg-white object-cover"
             />
             <div>
               <p className="font-display text-sm font-bold text-zinc-950">

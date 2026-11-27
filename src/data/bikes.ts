@@ -66,7 +66,7 @@ export const BIKE_CATEGORIES: Array<'Semua' | BikeCategory> = [
 ];
 
 export const BACKYARD_LOGO_SRC =
-  '/src/assets/images/logo_backyard_garage_1795764194671.jpg';
+  '/src/assets/images/logo_mabs_co_round_1795771594416.jpg';
 
 export const MABS_TALENT_LOGO_SRC =
   '/src/assets/images/logo_mabs_talent_1795765545277.jpg';
