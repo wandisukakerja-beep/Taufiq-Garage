@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   BACKYARD_LOGO_SRC,
+  GOOGLE_MAPS_URL,
   INSTAGRAM_URL,
   TAUFIQ_BANNER_SRC,
   TIKTOK_URL,
 } from '../data/bikes';
 import { MadeInIndonesiaLogo } from './MadeInIndonesiaLogo';
-import { InstagramIcon, TikTokIcon } from './SocialIcons';
+import { GoogleMapsIcon, InstagramIcon, TikTokIcon } from './SocialIcons';
 
 interface WelcomeBannerProps {
   isOpen: boolean;
@@ -162,6 +163,16 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
                   className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 transition-all hover:scale-105 hover:border-white/35 hover:bg-white/20"
                 >
                   <TikTokIcon className="h-5 w-5" variant="dark" />
+                </a>
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Lokasi Google Maps BACKYARD GARAGE"
+                  title="Lokasi Bengkel di Google Maps"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 transition-all hover:scale-105 hover:border-white/35 hover:bg-white/20"
+                >
+                  <GoogleMapsIcon className="h-5 w-5" />
                 </a>
               </div>
             </div>

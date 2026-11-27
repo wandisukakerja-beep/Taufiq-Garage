@@ -17,6 +17,7 @@ import {
   BikeCategory,
   BikeGeneration,
   BikeModel,
+  GOOGLE_MAPS_URL,
   INSTAGRAM_URL,
   TIKTOK_URL,
 } from './data/bikes';
@@ -41,7 +42,11 @@ import { SavedBuild, SpecModal } from './components/SpecModal';
 import { OrderModal } from './components/OrderModal';
 import { MadeInIndonesiaLogo } from './components/MadeInIndonesiaLogo';
 import { WelcomeBanner } from './components/WelcomeBanner';
-import { InstagramIcon, TikTokIcon } from './components/SocialIcons';
+import {
+  GoogleMapsIcon,
+  InstagramIcon,
+  TikTokIcon,
+} from './components/SocialIcons';
 
 const CHECKLIST_ITEMS = [
   'Bawa foto simulasi HD dari BACKYARD GARAGE ini agar tone warna body & velg tidak meleset',
@@ -358,7 +363,7 @@ export default function App() {
             </span>
           </a>
 
-          {/* Right Zone: Instagram & TikTok Logo-Only Redirects + Saved Builds + Order CTA */}
+          {/* Right Zone: Instagram, TikTok & Google Maps Logo-Only Redirects + Saved Builds + Order CTA */}
           <div className="flex items-center justify-end gap-1 sm:gap-2">
             <a
               href={INSTAGRAM_URL}
@@ -380,6 +385,17 @@ export default function App() {
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10"
             >
               <TikTokIcon className="h-4 w-4 sm:h-5 sm:w-5" variant="light" />
+            </a>
+
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Lokasi Google Maps BACKYARD GARAGE"
+              title="Lokasi Bengkel di Google Maps"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 sm:h-10 sm:w-10"
+            >
+              <GoogleMapsIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </a>
 
             <button
@@ -1218,6 +1234,16 @@ export default function App() {
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400"
               >
                 <TikTokIcon className="h-5 w-5" variant="light" />
+              </a>
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Lokasi Google Maps BACKYARD GARAGE"
+                title="Lokasi Bengkel di Google Maps"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-all hover:scale-105 hover:border-zinc-400"
+              >
+                <GoogleMapsIcon className="h-5 w-5" />
               </a>
             </div>
           </div>

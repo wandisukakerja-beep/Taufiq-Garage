@@ -85,6 +85,9 @@ export const INSTAGRAM_URL =
 
 export const TIKTOK_URL = 'https://www.tiktok.com/@backyardgarage_31';
 
+export const GOOGLE_MAPS_URL =
+  'https://maps.app.goo.gl/2Jj9zhZqPxfHeGW1A?g_st=ic';
+
 // ============================================================================
 // PRECISION BODY-ONLY POLYGON TEMPLATES FOR EACH SUPER HD STUDIO MOTORCYCLE
 // ============================================================================

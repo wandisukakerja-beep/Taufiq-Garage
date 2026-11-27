@@ -77,3 +77,34 @@ export const TikTokIcon: React.FC<{
     </svg>
   );
 };
+
+export const GoogleMapsIcon: React.FC<{ className?: string }> = ({
+  className = 'h-5 w-5',
+}) => {
+  const clipId = useId();
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d="M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.05 5.95 10.7 7.12 12.14.2.24.56.24.76 0C13.55 20.2 19.5 14.55 19.5 9.5 19.5 5.36 16.14 2 12 2z" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        {/* Top-left Red */}
+        <path d="M4 2h8.8L8.4 9.5 4 8.2V2z" fill="#EA4335" />
+        {/* Top-right Blue */}
+        <path d="M12.8 2H20v8.5l-7.2 2.4L8.4 9.5 12.8 2z" fill="#4285F4" />
+        {/* Mid-left Yellow */}
+        <path d="M4 8.2l4.4 1.3 4.4 3.4-5.2 6.6H4V8.2z" fill="#FBBC04" />
+        {/* Bottom-right Green */}
+        <path d="M20 10.5V23H7.6l5.2-10.1 7.2-2.4z" fill="#34A853" />
+      </g>
+      <circle cx="12" cy="9.5" r="2.85" fill="#FFFFFF" />
+    </svg>
+  );
+};
