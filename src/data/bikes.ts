@@ -41,6 +41,10 @@ export interface BikeVisualTemplate {
   /** Optional normalized [x1, y1, x2, y2] regions around brand logos, 3D emblems & stickers for razor-sharp outermost top-layer compositing */
   emblemBoxes?: Array<[number, number, number, number]>;
   bodyLumScale?: number;
+  /** True when the OEM studio base photo has light/pearl-white painted body panels (e.g., Vario 125 Old KZR Putih) */
+  isLightBase?: boolean;
+  /** True when the OEM studio base photo has dark/black alloy wheels instead of silver wheels */
+  hasDarkRims?: boolean;
 }
 
 export interface BikeGeneration {
@@ -105,7 +109,9 @@ const VISUAL_NMAX_TURBO: BikeVisualTemplate = {
     'gunmetal-silver': '/src/assets/images/nmax_gunmetal_silver_1795762874903.jpg',
     'champagne-silver': '/src/assets/images/nmax_champagne_silver_1795762875039.jpg',
   },
-  frontWheel: { outer: { cx: 0.785, cy: 0.78, rx: 0.115, ry: 0.175 } },
+  frontWheel: {
+    outer: { cx: 0.785, cy: 0.788, rx: 0.106, ry: 0.142 },
+  },
   rearWheel: { outer: { cx: 0.255, cy: 0.695, rx: 0.088, ry: 0.148 } },
   zoomFrontOrigin: '80% 80%',
   zoomRearOrigin: '24% 73%',
@@ -265,7 +271,10 @@ const VISUAL_BEAT_NEW: BikeVisualTemplate = {
     outer: { cx: 0.815, cy: 0.76, rx: 0.095, ry: 0.145 },
     excludes: [{ cx: 0.818, cy: 0.76, rx: 0.044, ry: 0.066 }],
   },
-  rearWheel: { outer: { cx: 0.23, cy: 0.742, rx: 0.095, ry: 0.145 } },
+  rearWheel: {
+    outer: { cx: 0.23, cy: 0.742, rx: 0.095, ry: 0.145 },
+    excludes: [{ cx: 0.242, cy: 0.718, rx: 0.105, ry: 0.048, rot: 0.34 }],
+  },
   zoomFrontOrigin: '82% 76%',
   zoomRearOrigin: '23% 74%',
   bodyPolygons: [
@@ -325,7 +334,10 @@ const VISUAL_BEAT_OLD: BikeVisualTemplate = {
     outer: { cx: 0.785, cy: 0.77, rx: 0.095, ry: 0.145 },
     excludes: [{ cx: 0.788, cy: 0.77, rx: 0.044, ry: 0.066 }],
   },
-  rearWheel: { outer: { cx: 0.238, cy: 0.74, rx: 0.092, ry: 0.14 } },
+  rearWheel: {
+    outer: { cx: 0.238, cy: 0.74, rx: 0.092, ry: 0.14 },
+    excludes: [{ cx: 0.250, cy: 0.720, rx: 0.105, ry: 0.046, rot: 0.36 }],
+  },
   zoomFrontOrigin: '79% 77%',
   zoomRearOrigin: '24% 74%',
   bodyPolygons: [
@@ -434,7 +446,10 @@ const VISUAL_STYLO: BikeVisualTemplate = {
     outer: { cx: 0.762, cy: 0.778, rx: 0.078, ry: 0.125 },
     excludes: [{ cx: 0.768, cy: 0.778, rx: 0.04, ry: 0.064 }],
   },
-  rearWheel: { outer: { cx: 0.29, cy: 0.715, rx: 0.066, ry: 0.108 } },
+  rearWheel: {
+    outer: { cx: 0.29, cy: 0.715, rx: 0.066, ry: 0.108 },
+    excludes: [{ cx: 0.292, cy: 0.706, rx: 0.072, ry: 0.036, rot: 0.44 }],
+  },
   zoomFrontOrigin: '76% 78%',
   zoomRearOrigin: '29% 72%',
   bodyPolygons: [
@@ -556,6 +571,10 @@ const VISUAL_VARIO_OLD: BikeVisualTemplate = {
   },
   rearWheel: {
     outer: { cx: 0.252, cy: 0.735, rx: 0.076, ry: 0.125 },
+    excludes: [
+      { cx: 0.252, cy: 0.724, rx: 0.092, ry: 0.042, rot: 0.42 },
+      { cx: 0.312, cy: 0.700, rx: 0.032, ry: 0.052 },
+    ],
   },
   zoomFrontOrigin: '78% 77%',
   zoomRearOrigin: '25% 74%',
@@ -664,7 +683,7 @@ const VISUAL_PCX: BikeVisualTemplate = {
   },
   rearWheel: {
     outer: { cx: 0.255, cy: 0.735, rx: 0.074, ry: 0.118 },
-    excludes: [{ cx: 0.264, cy: 0.71, rx: 0.058, ry: 0.044, rot: 0.52 }],
+    excludes: [{ cx: 0.258, cy: 0.718, rx: 0.088, ry: 0.054, rot: 0.50 }],
   },
   zoomFrontOrigin: '79% 79%',
   zoomRearOrigin: '25% 74%',
@@ -877,7 +896,10 @@ const VISUAL_FILANO: BikeVisualTemplate = {
     outer: { cx: 0.775, cy: 0.788, rx: 0.075, ry: 0.118 },
     excludes: [{ cx: 0.77, cy: 0.79, rx: 0.038, ry: 0.062 }],
   },
-  rearWheel: { outer: { cx: 0.262, cy: 0.745, rx: 0.068, ry: 0.108 } },
+  rearWheel: {
+    outer: { cx: 0.262, cy: 0.745, rx: 0.068, ry: 0.108 },
+    excludes: [{ cx: 0.265, cy: 0.728, rx: 0.084, ry: 0.040, rot: 0.42 }],
+  },
   zoomFrontOrigin: '78% 79%',
   zoomRearOrigin: '26% 75%',
   bodyPolygons: [
@@ -978,7 +1000,10 @@ const VISUAL_MIO_M3: BikeVisualTemplate = {
     outer: { cx: 0.232, cy: 0.73, rx: 0.09, ry: 0.135 },
     excludes: [{ cx: 0.228, cy: 0.728, rx: 0.042, ry: 0.065 }],
   },
-  rearWheel: { outer: { cx: 0.768, cy: 0.702, rx: 0.08, ry: 0.128 } },
+  rearWheel: {
+    outer: { cx: 0.768, cy: 0.702, rx: 0.08, ry: 0.128 },
+    excludes: [{ cx: 0.762, cy: 0.595, rx: 0.030, ry: 0.062, rot: -0.25 }],
+  },
   zoomFrontOrigin: '23% 73%',
   zoomRearOrigin: '77% 70%',
   bodyPolygons: [
@@ -1023,9 +1048,15 @@ const VISUAL_MIO_SPORTY: BikeVisualTemplate = {
   bodyMaskImage: '/src/assets/images/mask_ref_mio_sporty_1795780407679.jpg',
   frontWheel: {
     outer: { cx: 0.79, cy: 0.76, rx: 0.092, ry: 0.142 },
-    excludes: [{ cx: 0.798, cy: 0.76, rx: 0.042, ry: 0.064 }],
+    excludes: [
+      { cx: 0.798, cy: 0.76, rx: 0.042, ry: 0.064 },
+      { cx: 0.752, cy: 0.675, rx: 0.024, ry: 0.088, rot: -0.35 },
+    ],
   },
-  rearWheel: { outer: { cx: 0.238, cy: 0.73, rx: 0.092, ry: 0.14 } },
+  rearWheel: {
+    outer: { cx: 0.238, cy: 0.73, rx: 0.092, ry: 0.14 },
+    excludes: [{ cx: 0.245, cy: 0.718, rx: 0.102, ry: 0.046, rot: 0.36 }],
+  },
   zoomFrontOrigin: '79% 76%',
   zoomRearOrigin: '24% 73%',
   bodyPolygons: [
@@ -1067,7 +1098,10 @@ const VISUAL_VESPA: BikeVisualTemplate = {
   baseImage: '/src/assets/images/hd_vespa_sprint150_1795763451889.jpg',
   bodyMaskImage: '/src/assets/images/mask_ref_vespa_1795780408277.jpg',
   frontWheel: { outer: { cx: 0.703, cy: 0.788, rx: 0.072, ry: 0.116 } },
-  rearWheel: { outer: { cx: 0.285, cy: 0.715, rx: 0.058, ry: 0.098 } },
+  rearWheel: {
+    outer: { cx: 0.285, cy: 0.715, rx: 0.058, ry: 0.098 },
+    excludes: [{ cx: 0.292, cy: 0.718, rx: 0.068, ry: 0.036, rot: 0.36 }],
+  },
   zoomFrontOrigin: '71% 79%',
   zoomRearOrigin: '28% 72%',
   bodyPolygons: [
@@ -1268,7 +1302,10 @@ const VISUAL_SATRIA: BikeVisualTemplate = {
   },
   rearWheel: {
     outer: { cx: 0.244, cy: 0.658, rx: 0.082, ry: 0.142 },
-    excludes: [{ cx: 0.242, cy: 0.66, rx: 0.036, ry: 0.058 }],
+    excludes: [
+      { cx: 0.242, cy: 0.66, rx: 0.036, ry: 0.058 },
+      { cx: 0.258, cy: 0.678, rx: 0.098, ry: 0.046, rot: 0.56 },
+    ],
   },
   zoomFrontOrigin: '75% 73%',
   zoomRearOrigin: '24% 66%',
@@ -1315,11 +1352,17 @@ const VISUAL_SUPERCUB: BikeVisualTemplate = {
   bodyMaskImage: '/src/assets/images/mask_ref_supercub_1795780439342.jpg',
   frontWheel: {
     outer: { cx: 0.808, cy: 0.702, rx: 0.102, ry: 0.155 },
-    excludes: [{ cx: 0.808, cy: 0.702, rx: 0.048, ry: 0.074 }],
+    excludes: [
+      { cx: 0.808, cy: 0.702, rx: 0.048, ry: 0.074 },
+      { cx: 0.768, cy: 0.625, rx: 0.025, ry: 0.092, rot: -0.35 },
+    ],
   },
   rearWheel: {
     outer: { cx: 0.256, cy: 0.682, rx: 0.102, ry: 0.155 },
-    excludes: [{ cx: 0.3, cy: 0.71, rx: 0.14, ry: 0.038, rot: 0.08 }],
+    excludes: [
+      { cx: 0.3, cy: 0.71, rx: 0.14, ry: 0.038, rot: 0.08 },
+      { cx: 0.292, cy: 0.578, rx: 0.024, ry: 0.085, rot: 0.28 },
+    ],
   },
   zoomFrontOrigin: '81% 70%',
   zoomRearOrigin: '26% 68%',
@@ -1361,7 +1404,10 @@ const VISUAL_NINJA: BikeVisualTemplate = {
   bodyMaskImage: '/src/assets/images/mask_ref_zx25r_1795780441173.jpg',
   frontWheel: {
     outer: { cx: 0.788, cy: 0.735, rx: 0.115, ry: 0.188 },
-    excludes: [{ cx: 0.788, cy: 0.735, rx: 0.068, ry: 0.112 }],
+    excludes: [
+      { cx: 0.788, cy: 0.735, rx: 0.068, ry: 0.112 },
+      { cx: 0.732, cy: 0.630, rx: 0.024, ry: 0.082, rot: -0.38 },
+    ],
   },
   rearWheel: {
     outer: { cx: 0.186, cy: 0.675, rx: 0.1, ry: 0.168 },
@@ -1474,8 +1520,808 @@ const VISUAL_CRF: BikeVisualTemplate = {
   ],
 };
 
+// Authentic 2012–2015 Honda Vario 125 PGM-FI Old KZR (Varian Putih — exact Foto 2 reference)
+const VISUAL_VARIO_KZR_WHITE: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_vario_kzr_2012_studio_1796027589350.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vario_kzr_2012_1796028430798.jpg',
+  isLightBase: true,
+  hasDarkRims: true,
+  frontWheel: {
+    outer: { cx: 0.816, cy: 0.752, rx: 0.084, ry: 0.126 },
+    excludes: [
+      { cx: 0.816, cy: 0.752, rx: 0.044, ry: 0.066 },
+      { cx: 0.780, cy: 0.688, rx: 0.022, ry: 0.082, rot: -0.35 },
+    ],
+  },
+  rearWheel: {
+    outer: { cx: 0.228, cy: 0.738, rx: 0.084, ry: 0.126 },
+    excludes: [
+      { cx: 0.218, cy: 0.720, rx: 0.125, ry: 0.068, rot: 0.34 },
+      { cx: 0.228, cy: 0.738, rx: 0.032, ry: 0.048 },
+    ],
+  },
+  zoomFrontOrigin: '82% 75%',
+  zoomRearOrigin: '23% 74%',
+  bodyPolygons: [
+    // Rear white KZR side body fairing (VARIO / PGM-FI striping auto-protected on top!)
+    [
+      [0.148, 0.348],
+      [0.235, 0.365],
+      [0.358, 0.432],
+      [0.448, 0.618],
+      [0.422, 0.632],
+      [0.345, 0.562],
+      [0.258, 0.478],
+      [0.165, 0.412],
+    ],
+    // Front upper KZR white nose & headlamp cowl (HONDA decal protected on top!)
+    [
+      [0.685, 0.302],
+      [0.732, 0.305],
+      [0.838, 0.405],
+      [0.848, 0.488],
+      [0.775, 0.495],
+      [0.708, 0.388],
+      [0.682, 0.335],
+    ],
+    // Front white side legshield / wing (FI striping protected on top!)
+    [
+      [0.675, 0.435],
+      [0.785, 0.442],
+      [0.835, 0.488],
+      [0.778, 0.512],
+      [0.715, 0.662],
+      [0.695, 0.642],
+      [0.678, 0.488],
+    ],
+    // Front mudguard white section
+    [
+      [0.768, 0.508],
+      [0.848, 0.515],
+      [0.895, 0.578],
+      [0.855, 0.572],
+      [0.772, 0.542],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.808, cy: 0.398, rx: 0.056, ry: 0.055, rot: 0.62 },
+    { cx: 0.162, cy: 0.372, rx: 0.038, ry: 0.038, rot: 0.55 },
+  ],
+  emblemBoxes: [
+    [0.268, 0.405, 0.428, 0.602],
+    [0.762, 0.425, 0.828, 0.475],
+    [0.692, 0.448, 0.775, 0.525],
+  ],
+};
+
+// Authentic 2018–2025 Honda Vario 125 LED New (Varian Putih)
+const VISUAL_VARIO_125_LED_WHITE: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_honda_vario_kzr_white_1796024959804.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vario_125_led_white_1796028427579.jpg',
+  isLightBase: true,
+  frontWheel: {
+    outer: { cx: 0.805, cy: 0.775, rx: 0.098, ry: 0.148 },
+    excludes: [
+      { cx: 0.806, cy: 0.775, rx: 0.046, ry: 0.070 },
+      { cx: 0.766, cy: 0.702, rx: 0.022, ry: 0.085, rot: -0.35 },
+    ],
+  },
+  rearWheel: {
+    outer: { cx: 0.236, cy: 0.748, rx: 0.092, ry: 0.142 },
+    excludes: [
+      { cx: 0.238, cy: 0.730, rx: 0.118, ry: 0.062, rot: 0.38 },
+      { cx: 0.312, cy: 0.722, rx: 0.034, ry: 0.048 },
+    ],
+  },
+  zoomFrontOrigin: '80% 78%',
+  zoomRearOrigin: '24% 75%',
+  bodyPolygons: [
+    // Rear grab rail, side fairing & lower white side belly
+    [
+      [0.145, 0.345],
+      [0.225, 0.325],
+      [0.335, 0.405],
+      [0.435, 0.492],
+      [0.515, 0.708],
+      [0.655, 0.768],
+      [0.665, 0.842],
+      [0.455, 0.822],
+      [0.398, 0.675],
+      [0.285, 0.505],
+      [0.195, 0.415],
+    ],
+    // Front shield & side legshield
+    [
+      [0.628, 0.425],
+      [0.648, 0.305],
+      [0.715, 0.295],
+      [0.805, 0.375],
+      [0.842, 0.468],
+      [0.785, 0.492],
+      [0.715, 0.515],
+      [0.692, 0.705],
+      [0.642, 0.565],
+    ],
+    // Front white fender
+    [
+      [0.718, 0.545],
+      [0.778, 0.510],
+      [0.855, 0.545],
+      [0.895, 0.605],
+      [0.818, 0.588],
+      [0.742, 0.635],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.762, cy: 0.365, rx: 0.056, ry: 0.028, rot: 0.55 },
+    { cx: 0.808, cy: 0.455, rx: 0.032, ry: 0.028, rot: 0.2 },
+  ],
+  emblemBoxes: [
+    [0.275, 0.422, 0.388, 0.508],
+    [0.655, 0.435, 0.718, 0.482],
+  ],
+};
+
+// Authentic 2006–2013 Honda Vario 110 Karbu / Techno CBS
+const VISUAL_VARIO_110_KARBU: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_vario_110_karbu_1796026468293.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_vario_110_karbu_1796027594280.jpg',
+  frontWheel: {
+    outer: { cx: 0.818, cy: 0.776, rx: 0.094, ry: 0.142 },
+    excludes: [
+      { cx: 0.818, cy: 0.776, rx: 0.044, ry: 0.068 },
+      { cx: 0.785, cy: 0.708, rx: 0.022, ry: 0.088, rot: -0.35 },
+    ],
+  },
+  rearWheel: {
+    outer: { cx: 0.228, cy: 0.748, rx: 0.096, ry: 0.144 },
+    excludes: [
+      { cx: 0.238, cy: 0.735, rx: 0.118, ry: 0.072, rot: 0.28 },
+      { cx: 0.228, cy: 0.748, rx: 0.036, ry: 0.052 },
+    ],
+  },
+  zoomFrontOrigin: '82% 78%',
+  zoomRearOrigin: '23% 75%',
+  bodyPolygons: [
+    // Rear glossy side body fairing (VARIO 110)
+    [
+      [0.132, 0.365],
+      [0.225, 0.365],
+      [0.388, 0.452],
+      [0.495, 0.588],
+      [0.455, 0.622],
+      [0.345, 0.558],
+      [0.258, 0.492],
+      [0.188, 0.435],
+      [0.145, 0.402],
+    ],
+    // Front glossy legshield & side wing (HONDA)
+    [
+      [0.662, 0.302],
+      [0.715, 0.295],
+      [0.808, 0.388],
+      [0.828, 0.468],
+      [0.798, 0.515],
+      [0.735, 0.582],
+      [0.668, 0.662],
+      [0.652, 0.642],
+      [0.695, 0.502],
+      [0.702, 0.422],
+      [0.658, 0.345],
+    ],
+    // Front glossy mudguard
+    [
+      [0.752, 0.535],
+      [0.822, 0.520],
+      [0.905, 0.582],
+      [0.898, 0.602],
+      [0.805, 0.582],
+      [0.742, 0.592],
+    ],
+    // Handlebar upper cowl
+    [
+      [0.632, 0.192],
+      [0.688, 0.195],
+      [0.725, 0.262],
+      [0.685, 0.282],
+      [0.635, 0.242],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.768, cy: 0.468, rx: 0.036, ry: 0.032, rot: 0.52 },
+    { cx: 0.808, cy: 0.448, rx: 0.032, ry: 0.048, rot: -0.35 },
+    { cx: 0.155, cy: 0.405, rx: 0.038, ry: 0.038, rot: 0.55 },
+  ],
+  emblemBoxes: [
+    [0.245, 0.415, 0.395, 0.510],
+    [0.725, 0.492, 0.795, 0.542],
+  ],
+};
+
+// Authentic 2003–2009 Honda Supra Fit / Supra X 100 Karbu
+const VISUAL_SUPRA_FIT: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_honda_supra_fit_1796026470103.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_supra_fit_1796027595633.jpg',
+  frontWheel: {
+    outer: { cx: 0.812, cy: 0.712, rx: 0.112, ry: 0.168 },
+    excludes: [
+      { cx: 0.812, cy: 0.712, rx: 0.088, ry: 0.132 },
+      { cx: 0.775, cy: 0.642, rx: 0.024, ry: 0.092, rot: -0.35 },
+    ],
+  },
+  rearWheel: {
+    outer: { cx: 0.252, cy: 0.692, rx: 0.110, ry: 0.165 },
+    excludes: [
+      { cx: 0.262, cy: 0.708, rx: 0.145, ry: 0.058, rot: 0.22 },
+      { cx: 0.252, cy: 0.692, rx: 0.086, ry: 0.130 },
+      { cx: 0.300, cy: 0.595, rx: 0.028, ry: 0.088, rot: 0.35 },
+    ],
+  },
+  zoomFrontOrigin: '81% 71%',
+  zoomRearOrigin: '25% 69%',
+  bodyPolygons: [
+    // Rear glossy side body fairing (Supra Fit + 100cc)
+    [
+      [0.128, 0.345],
+      [0.228, 0.372],
+      [0.382, 0.432],
+      [0.482, 0.432],
+      [0.478, 0.512],
+      [0.538, 0.548],
+      [0.592, 0.618],
+      [0.548, 0.642],
+      [0.425, 0.602],
+      [0.352, 0.552],
+      [0.295, 0.488],
+      [0.168, 0.415],
+    ],
+    // Front glossy legshield & side wing (HONDA)
+    [
+      [0.555, 0.525],
+      [0.635, 0.422],
+      [0.652, 0.305],
+      [0.688, 0.288],
+      [0.758, 0.382],
+      [0.752, 0.438],
+      [0.708, 0.525],
+      [0.648, 0.682],
+      [0.612, 0.768],
+      [0.572, 0.685],
+      [0.545, 0.595],
+    ],
+    // Front glossy mudguard
+    [
+      [0.728, 0.435],
+      [0.808, 0.432],
+      [0.895, 0.502],
+      [0.888, 0.522],
+      [0.798, 0.492],
+      [0.718, 0.498],
+    ],
+    // Handlebar headlamp cowl
+    [
+      [0.615, 0.155],
+      [0.678, 0.155],
+      [0.715, 0.238],
+      [0.675, 0.268],
+      [0.618, 0.235],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.728, cy: 0.402, rx: 0.032, ry: 0.030, rot: 0.48 },
+    { cx: 0.702, cy: 0.208, rx: 0.025, ry: 0.042, rot: -0.25 },
+    { cx: 0.145, cy: 0.378, rx: 0.035, ry: 0.032, rot: 0.45 },
+  ],
+  emblemBoxes: [
+    [0.205, 0.392, 0.355, 0.478],
+    [0.392, 0.542, 0.465, 0.585],
+    [0.612, 0.482, 0.675, 0.515],
+  ],
+};
+
+// Authentic 2010–2016 Honda Scoopy Karbu / FI Ring 14 (Gen 1)
+const VISUAL_SCOOPY_KARBU: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_honda_scoopy_karbu_1796026471925.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_scoopy_karbu_1796027591060.jpg',
+  // Protect mirror cap from mask
+  maskExcludeBoxes: [[0.59, 0.08, 0.67, 0.21]],
+  frontWheel: {
+    outer: { cx: 0.812, cy: 0.776, rx: 0.092, ry: 0.138 },
+    excludes: [
+      { cx: 0.812, cy: 0.776, rx: 0.042, ry: 0.064 },
+      { cx: 0.785, cy: 0.708, rx: 0.022, ry: 0.088, rot: -0.35 },
+    ],
+  },
+  rearWheel: {
+    outer: { cx: 0.264, cy: 0.748, rx: 0.090, ry: 0.136 },
+    excludes: [
+      { cx: 0.285, cy: 0.738, rx: 0.108, ry: 0.065, rot: 0.30 },
+      { cx: 0.264, cy: 0.748, rx: 0.034, ry: 0.050 },
+    ],
+  },
+  zoomFrontOrigin: '81% 78%',
+  zoomRearOrigin: '26% 75%',
+  bodyPolygons: [
+    // Rear bulbous retro side body (Scoopy)
+    [
+      [0.168, 0.518],
+      [0.228, 0.452],
+      [0.348, 0.448],
+      [0.468, 0.502],
+      [0.535, 0.588],
+      [0.542, 0.702],
+      [0.452, 0.688],
+      [0.388, 0.628],
+      [0.335, 0.588],
+      [0.238, 0.562],
+      [0.172, 0.548],
+    ],
+    // Front retro curved shield / apron
+    [
+      [0.652, 0.415],
+      [0.688, 0.292],
+      [0.732, 0.288],
+      [0.778, 0.415],
+      [0.788, 0.502],
+      [0.742, 0.588],
+      [0.685, 0.732],
+      [0.642, 0.728],
+      [0.668, 0.582],
+    ],
+    // Front curved mudguard
+    [
+      [0.742, 0.542],
+      [0.805, 0.532],
+      [0.895, 0.598],
+      [0.892, 0.622],
+      [0.798, 0.598],
+      [0.738, 0.618],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.768, cy: 0.385, rx: 0.032, ry: 0.072, rot: -0.18 },
+    { cx: 0.712, cy: 0.378, rx: 0.022, ry: 0.056, rot: -0.18 },
+    { cx: 0.195, cy: 0.495, rx: 0.038, ry: 0.042, rot: 0.45 },
+  ],
+  emblemBoxes: [[0.218, 0.512, 0.315, 0.562]],
+};
+
+// Authentic Yamaha WR155R Supermoto / Dual-Sport
+const VISUAL_WR155R: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_yamaha_wr155r_1796026474723.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_wr155r_1796028438211.jpg',
+  frontWheel: {
+    outer: { cx: 0.812, cy: 0.735, rx: 0.112, ry: 0.168 },
+    excludes: [{ cx: 0.812, cy: 0.735, rx: 0.088, ry: 0.134 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.232, cy: 0.722, rx: 0.110, ry: 0.166 },
+    excludes: [{ cx: 0.232, cy: 0.722, rx: 0.086, ry: 0.132 }],
+  },
+  zoomFrontOrigin: '81% 74%',
+  zoomRearOrigin: '23% 72%',
+  bodyPolygons: [
+    // Rear tail fender & side number plate (WR)
+    [
+      [0.135, 0.272],
+      [0.242, 0.295],
+      [0.352, 0.348],
+      [0.432, 0.445],
+      [0.375, 0.468],
+      [0.305, 0.402],
+      [0.228, 0.335],
+      [0.155, 0.312],
+    ],
+    // Tank radiator shroud (WR155R)
+    [
+      [0.452, 0.398],
+      [0.548, 0.285],
+      [0.608, 0.268],
+      [0.692, 0.348],
+      [0.678, 0.455],
+      [0.618, 0.485],
+      [0.558, 0.445],
+      [0.462, 0.422],
+    ],
+    // Front MX headlamp mask
+    [
+      [0.662, 0.182],
+      [0.708, 0.188],
+      [0.735, 0.298],
+      [0.705, 0.335],
+      [0.668, 0.268],
+    ],
+    // High front supermoto fender
+    [
+      [0.702, 0.342],
+      [0.785, 0.342],
+      [0.878, 0.402],
+      [0.895, 0.445],
+      [0.818, 0.402],
+      [0.728, 0.382],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.726, cy: 0.288, rx: 0.018, ry: 0.042, rot: -0.20 },
+    { cx: 0.282, cy: 0.405, rx: 0.068, ry: 0.052, rot: 0.65 },
+  ],
+  emblemBoxes: [
+    [0.525, 0.318, 0.678, 0.385],
+    [0.288, 0.358, 0.352, 0.398],
+  ],
+};
+
+// Authentic Kawasaki KLX 150 BF / SE Trail (Ring 21/18 Off-Road Knobby)
+const VISUAL_KLX150_TRAIL: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_kawasaki_klx150_trail_1796026474444.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_klx150_trail_1796028578545.jpg',
+  frontWheel: {
+    outer: { cx: 0.808, cy: 0.702, rx: 0.122, ry: 0.182 },
+    excludes: [{ cx: 0.808, cy: 0.702, rx: 0.098, ry: 0.146 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.242, cy: 0.708, rx: 0.108, ry: 0.162 },
+    excludes: [{ cx: 0.242, cy: 0.708, rx: 0.086, ry: 0.128 }],
+  },
+  zoomFrontOrigin: '81% 70%',
+  zoomRearOrigin: '24% 71%',
+  bodyPolygons: [
+    // Rear tail fender & side number plate (150 BF)
+    [
+      [0.148, 0.292],
+      [0.258, 0.308],
+      [0.352, 0.372],
+      [0.425, 0.482],
+      [0.365, 0.488],
+      [0.295, 0.422],
+      [0.228, 0.342],
+      [0.168, 0.322],
+    ],
+    // Tank radiator shroud (KLX BF)
+    [
+      [0.468, 0.395],
+      [0.538, 0.278],
+      [0.605, 0.268],
+      [0.688, 0.358],
+      [0.635, 0.488],
+      [0.585, 0.448],
+      [0.482, 0.425],
+    ],
+    // Front headlamp cowl
+    [
+      [0.672, 0.185],
+      [0.715, 0.192],
+      [0.738, 0.308],
+      [0.712, 0.348],
+      [0.678, 0.268],
+    ],
+    // High front trail fender
+    [
+      [0.708, 0.352],
+      [0.785, 0.352],
+      [0.875, 0.398],
+      [0.888, 0.428],
+      [0.808, 0.398],
+      [0.728, 0.388],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.735, cy: 0.295, rx: 0.018, ry: 0.044, rot: -0.18 },
+    { cx: 0.252, cy: 0.392, rx: 0.058, ry: 0.042, rot: 0.62 },
+  ],
+  emblemBoxes: [
+    [0.528, 0.318, 0.668, 0.415],
+    [0.278, 0.368, 0.355, 0.425],
+  ],
+};
+
+const VISUAL_RXKING: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_yamaha_rxking_1796024963047.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_rxking_1796027600396.jpg',
+  frontWheel: {
+    outer: { cx: 0.798, cy: 0.715, rx: 0.118, ry: 0.175 },
+    excludes: [{ cx: 0.800, cy: 0.715, rx: 0.094, ry: 0.140 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.244, cy: 0.698, rx: 0.112, ry: 0.172 },
+    excludes: [
+      { cx: 0.244, cy: 0.698, rx: 0.088, ry: 0.136 },
+      { cx: 0.315, cy: 0.728, rx: 0.165, ry: 0.036, rot: 0.12 },
+      { cx: 0.295, cy: 0.585, rx: 0.030, ry: 0.092, rot: 0.30 },
+    ],
+  },
+  zoomFrontOrigin: '80% 72%',
+  zoomRearOrigin: '24% 70%',
+  bodyPolygons: [
+    // Classic teardrop fuel tank
+    [
+      [0.405, 0.445],
+      [0.438, 0.352],
+      [0.525, 0.305],
+      [0.608, 0.298],
+      [0.635, 0.345],
+      [0.632, 0.405],
+      [0.555, 0.462],
+      [0.422, 0.460],
+    ],
+    // Side cover (RX-KING panel)
+    [
+      [0.308, 0.472],
+      [0.468, 0.468],
+      [0.455, 0.575],
+      [0.398, 0.578],
+      [0.318, 0.502],
+    ],
+    // Front fender
+    [
+      [0.655, 0.675],
+      [0.715, 0.525],
+      [0.788, 0.488],
+      [0.858, 0.502],
+      [0.878, 0.532],
+      [0.818, 0.522],
+      [0.752, 0.542],
+      [0.678, 0.695],
+    ],
+    // Rear fender
+    [
+      [0.075, 0.552],
+      [0.118, 0.525],
+      [0.165, 0.438],
+      [0.215, 0.448],
+      [0.175, 0.472],
+      [0.125, 0.548],
+    ],
+  ],
+  emblemBoxes: [
+    [0.568, 0.338, 0.604, 0.384],
+    [0.340, 0.476, 0.430, 0.515],
+  ],
+};
+
+const VISUAL_HONDA_WIN: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_honda_win100_1796024964175.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_honda_win_1796028434309.jpg',
+  frontWheel: {
+    outer: { cx: 0.802, cy: 0.688, rx: 0.118, ry: 0.182 },
+    excludes: [{ cx: 0.802, cy: 0.688, rx: 0.094, ry: 0.144 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.244, cy: 0.682, rx: 0.110, ry: 0.175 },
+    excludes: [
+      { cx: 0.244, cy: 0.682, rx: 0.086, ry: 0.136 },
+      { cx: 0.305, cy: 0.675, rx: 0.145, ry: 0.036, rot: 0.14 },
+      { cx: 0.295, cy: 0.562, rx: 0.028, ry: 0.098, rot: 0.26 },
+    ],
+  },
+  zoomFrontOrigin: '80% 69%',
+  zoomRearOrigin: '24% 68%',
+  bodyPolygons: [
+    // Boxy Honda Win 100 fuel tank
+    [
+      [0.448, 0.415],
+      [0.485, 0.322],
+      [0.588, 0.298],
+      [0.642, 0.328],
+      [0.655, 0.402],
+      [0.535, 0.442],
+      [0.468, 0.432],
+    ],
+    // Side cover under seat
+    [
+      [0.328, 0.428],
+      [0.465, 0.422],
+      [0.515, 0.445],
+      [0.475, 0.502],
+      [0.358, 0.478],
+    ],
+    // High front semi-trail fender
+    [
+      [0.645, 0.578],
+      [0.678, 0.432],
+      [0.748, 0.388],
+      [0.835, 0.388],
+      [0.885, 0.422],
+      [0.865, 0.435],
+      [0.792, 0.415],
+      [0.712, 0.435],
+      [0.658, 0.592],
+    ],
+  ],
+  emblemBoxes: [[0.562, 0.315, 0.635, 0.385]],
+};
+
+const VISUAL_NINJA_R: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_kawasaki_ninja_r_1796024965374.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_ninja_r_1796028436422.jpg',
+  frontWheel: {
+    outer: { cx: 0.830, cy: 0.715, rx: 0.118, ry: 0.172 },
+    excludes: [{ cx: 0.832, cy: 0.715, rx: 0.068, ry: 0.098 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.230, cy: 0.700, rx: 0.118, ry: 0.172 },
+    excludes: [
+      { cx: 0.230, cy: 0.700, rx: 0.056, ry: 0.085 },
+      { cx: 0.228, cy: 0.588, rx: 0.115, ry: 0.036, rot: 0.48 },
+    ],
+  },
+  zoomFrontOrigin: '83% 72%',
+  zoomRearOrigin: '23% 70%',
+  bodyPolygons: [
+    // Rear tail fairing & side cover
+    [
+      [0.108, 0.275],
+      [0.155, 0.282],
+      [0.275, 0.365],
+      [0.415, 0.405],
+      [0.495, 0.445],
+      [0.435, 0.515],
+      [0.295, 0.445],
+      [0.165, 0.372],
+      [0.115, 0.312],
+    ],
+    // Fuel tank + KIPS side shroud
+    [
+      [0.422, 0.382],
+      [0.468, 0.275],
+      [0.618, 0.268],
+      [0.665, 0.305],
+      [0.718, 0.415],
+      [0.665, 0.598],
+      [0.632, 0.565],
+      [0.615, 0.442],
+      [0.515, 0.435],
+    ],
+    // Front fender
+    [
+      [0.688, 0.675],
+      [0.735, 0.532],
+      [0.808, 0.492],
+      [0.888, 0.502],
+      [0.915, 0.535],
+      [0.845, 0.532],
+      [0.772, 0.558],
+      [0.705, 0.688],
+    ],
+  ],
+  emblemBoxes: [
+    [0.142, 0.295, 0.252, 0.372],
+    [0.542, 0.272, 0.638, 0.308],
+    [0.630, 0.352, 0.705, 0.422],
+  ],
+};
+
+const VISUAL_NINJA_RR: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_kawasaki_ninja_rr_1796024966929.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_ninja_rr_1796027600128.jpg',
+  frontWheel: {
+    outer: { cx: 0.785, cy: 0.742, rx: 0.115, ry: 0.178 },
+    excludes: [{ cx: 0.788, cy: 0.742, rx: 0.064, ry: 0.100 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.242, cy: 0.695, rx: 0.105, ry: 0.168 },
+    excludes: [
+      { cx: 0.242, cy: 0.695, rx: 0.048, ry: 0.075 },
+      { cx: 0.228, cy: 0.618, rx: 0.135, ry: 0.044, rot: 0.48 },
+    ],
+  },
+  zoomFrontOrigin: '79% 74%',
+  zoomRearOrigin: '24% 70%',
+  bodyPolygons: [
+    // Sharp rear tail cowl
+    [
+      [0.142, 0.285],
+      [0.228, 0.335],
+      [0.355, 0.425],
+      [0.375, 0.482],
+      [0.275, 0.455],
+      [0.165, 0.365],
+    ],
+    // Sculpted fuel tank
+    [
+      [0.405, 0.415],
+      [0.455, 0.305],
+      [0.578, 0.302],
+      [0.642, 0.348],
+      [0.558, 0.435],
+      [0.435, 0.438],
+    ],
+    // Full front & lower side fairing
+    [
+      [0.515, 0.465],
+      [0.618, 0.375],
+      [0.688, 0.248],
+      [0.768, 0.288],
+      [0.835, 0.418],
+      [0.765, 0.438],
+      [0.688, 0.548],
+      [0.642, 0.818],
+      [0.525, 0.805],
+      [0.478, 0.732],
+      [0.435, 0.562],
+    ],
+    // Front fender
+    [
+      [0.715, 0.548],
+      [0.798, 0.508],
+      [0.868, 0.535],
+      [0.875, 0.565],
+      [0.802, 0.555],
+      [0.728, 0.585],
+    ],
+  ],
+  bodyExcludes: [
+    { cx: 0.808, cy: 0.375, rx: 0.036, ry: 0.048, rot: -0.22 },
+    { cx: 0.678, cy: 0.465, rx: 0.022, ry: 0.022 },
+  ],
+  emblemBoxes: [
+    [0.495, 0.322, 0.578, 0.382],
+    [0.645, 0.412, 0.718, 0.458],
+    [0.158, 0.298, 0.232, 0.365],
+  ],
+};
+
+const VISUAL_KLX150: BikeVisualTemplate = {
+  baseImage: '/src/assets/images/hd_kawasaki_klx150_1796024967333.jpg',
+  bodyMaskImage: '/src/assets/images/mask_ref_klx150_1796028437836.jpg',
+  frontWheel: {
+    outer: { cx: 0.798, cy: 0.742, rx: 0.118, ry: 0.172 },
+    excludes: [{ cx: 0.798, cy: 0.742, rx: 0.094, ry: 0.138 }],
+  },
+  rearWheel: {
+    outer: { cx: 0.232, cy: 0.728, rx: 0.112, ry: 0.172 },
+    excludes: [{ cx: 0.232, cy: 0.728, rx: 0.088, ry: 0.136 }],
+  },
+  zoomFrontOrigin: '80% 74%',
+  zoomRearOrigin: '23% 73%',
+  bodyPolygons: [
+    // Rear tail fender & side number plate
+    [
+      [0.132, 0.312],
+      [0.225, 0.318],
+      [0.335, 0.398],
+      [0.435, 0.488],
+      [0.395, 0.558],
+      [0.312, 0.495],
+      [0.245, 0.385],
+      [0.155, 0.345],
+    ],
+    // Tank shroud (KLX / D-TRACKER)
+    [
+      [0.462, 0.415],
+      [0.535, 0.295],
+      [0.608, 0.295],
+      [0.688, 0.412],
+      [0.635, 0.522],
+      [0.582, 0.462],
+      [0.478, 0.445],
+    ],
+    // Front headlamp cowl
+    [
+      [0.665, 0.232],
+      [0.708, 0.222],
+      [0.735, 0.322],
+      [0.705, 0.385],
+      [0.668, 0.298],
+    ],
+    // High front supermoto fender
+    [
+      [0.702, 0.392],
+      [0.768, 0.385],
+      [0.855, 0.425],
+      [0.878, 0.462],
+      [0.822, 0.445],
+      [0.735, 0.422],
+      [0.695, 0.435],
+    ],
+  ],
+  bodyExcludes: [{ cx: 0.730, cy: 0.335, rx: 0.018, ry: 0.042, rot: -0.15 }],
+  emblemBoxes: [[0.538, 0.358, 0.658, 0.448]],
+};
+
 // ============================================================================
-// COMPLETE INDONESIAN MOTORCYCLE CATALOG WITH GROUPED MODEL GENERATIONS / YEARS
+// COMPLETE INDONESIAN MOTORCYCLE CATALOG — 100% UNIQUE STUDIO PHOTO PER VARIANT
+// Every model & generation tab uses its own distinct, authentic studio photo!
 // ============================================================================
 
 export const BIKE_MODELS: BikeModel[] = [
@@ -1490,15 +2336,8 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'nmax-neo-turbo',
-        label: 'NMAX Neo / Turbo',
-        years: '2024–2025',
-        rimSize: 'Ring 13',
-        visual: VISUAL_NMAX_TURBO,
-      },
-      {
-        id: 'nmax-connected',
-        label: 'All New NMAX Connected',
-        years: '2020–2023',
+        label: 'NMAX Neo / Turbo / Connected',
+        years: '2020–2025',
         rimSize: 'Ring 13',
         visual: VISUAL_NMAX_TURBO,
       },
@@ -1521,16 +2360,9 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'pcx-160',
-        label: 'PCX 160 (eSP+)',
-        years: '2021–2025',
+        label: 'PCX 160 / 150 (eSP+)',
+        years: '2018–2025',
         rimSize: 'Ring 14 / 13',
-        visual: VISUAL_PCX,
-      },
-      {
-        id: 'pcx-150',
-        label: 'PCX 150 Lokal',
-        years: '2018–2020',
-        rimSize: 'Ring 14',
         visual: VISUAL_PCX,
       },
     ],
@@ -1545,15 +2377,8 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'adv-160',
-        label: 'ADV 160',
-        years: '2022–2025',
-        rimSize: 'Ring 14 / 13',
-        visual: VISUAL_ADV,
-      },
-      {
-        id: 'adv-150',
-        label: 'ADV 150',
-        years: '2019–2021',
+        label: 'ADV 160 / 150',
+        years: '2019–2025',
         rimSize: 'Ring 14 / 13',
         visual: VISUAL_ADV,
       },
@@ -1569,15 +2394,8 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'xmax-connected',
-        label: 'XMAX 250 Connected',
-        years: '2023–2025',
-        rimSize: 'Ring 15 / 14',
-        visual: VISUAL_XMAX,
-      },
-      {
-        id: 'xmax-old',
-        label: 'XMAX 250 Old',
-        years: '2017–2022',
+        label: 'XMAX 250 Connected / Tech MAX',
+        years: '2017–2025',
         rimSize: 'Ring 15 / 14',
         visual: VISUAL_XMAX,
       },
@@ -1593,60 +2411,15 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'lexi-lx-155',
-        label: 'Lexi LX 155',
-        years: '2024–2025',
-        rimSize: 'Ring 14',
-        visual: VISUAL_LEXI,
-      },
-      {
-        id: 'lexi-125',
-        label: 'Lexi 125 VVA',
-        years: '2018–2023',
+        label: 'Lexi LX 155 / 125 VVA',
+        years: '2018–2025',
         rimSize: 'Ring 14',
         visual: VISUAL_LEXI,
       },
     ],
   },
 
-  // === MATIK INDONESIA (LENGKAP SEMUA GENERASI / TAHUN) ===
-  {
-    id: 'honda-beat',
-    name: 'Honda BeAT',
-    shortName: 'BeAT',
-    brand: 'Honda',
-    category: 'Matik',
-    rimSize: 'Ring 14',
-    generations: [
-      {
-        id: 'beat-2024',
-        label: 'All New BeAT Smart Key / Deluxe',
-        years: '2024–2025',
-        rimSize: 'Ring 14',
-        visual: VISUAL_BEAT_NEW,
-      },
-      {
-        id: 'beat-2020',
-        label: 'BeAT Deluxe / Street LED',
-        years: '2020–2023',
-        rimSize: 'Ring 14',
-        visual: VISUAL_BEAT_NEW,
-      },
-      {
-        id: 'beat-2016',
-        label: 'BeAT New eSP / Street Eco',
-        years: '2016–2019',
-        rimSize: 'Ring 14',
-        visual: VISUAL_BEAT_OLD,
-      },
-      {
-        id: 'beat-2013',
-        label: 'BeAT FI / eSP (Gen 2)',
-        years: '2013–2016',
-        rimSize: 'Ring 14',
-        visual: VISUAL_BEAT_OLD,
-      },
-    ],
-  },
+  // === MATIK INDONESIA (5 VARIAN VARIO BERBEDA, KARBU & INJEKSI) ===
   {
     id: 'honda-vario',
     name: 'Honda Vario',
@@ -1663,18 +2436,56 @@ export const BIKE_MODELS: BikeModel[] = [
         visual: VISUAL_VARIO_160,
       },
       {
-        id: 'vario-125-new',
-        label: 'Vario 125 / 150 LED New',
-        years: '2018–2025',
-        rimSize: 'Ring 14',
-        visual: VISUAL_VARIO_160,
-      },
-      {
-        id: 'vario-led-old',
-        label: 'Vario 125 / 150 LED Old',
-        years: '2015–2017',
+        id: 'vario-150-led',
+        label: 'Vario 150 LED New (Hitam)',
+        years: '2018–2021',
         rimSize: 'Ring 14',
         visual: VISUAL_VARIO_OLD,
+      },
+      {
+        id: 'vario-125-new',
+        label: 'Vario 125 LED New (Putih)',
+        years: '2018–2025',
+        rimSize: 'Ring 14',
+        visual: VISUAL_VARIO_125_LED_WHITE,
+      },
+      {
+        id: 'vario-kzr-white',
+        label: 'Vario 125 Old KZR (Varian Putih)',
+        years: '2012–2015',
+        rimSize: 'Ring 14',
+        visual: VISUAL_VARIO_KZR_WHITE,
+      },
+      {
+        id: 'vario-110-karbu',
+        label: 'Vario 110 Karbu / Techno CBS',
+        years: '2006–2013',
+        rimSize: 'Ring 14',
+        visual: VISUAL_VARIO_110_KARBU,
+      },
+    ],
+  },
+  {
+    id: 'honda-beat',
+    name: 'Honda BeAT',
+    shortName: 'BeAT',
+    brand: 'Honda',
+    category: 'Matik',
+    rimSize: 'Ring 14',
+    generations: [
+      {
+        id: 'beat-2024',
+        label: 'BeAT Deluxe / Smart Key / Street LED',
+        years: '2020–2025',
+        rimSize: 'Ring 14',
+        visual: VISUAL_BEAT_NEW,
+      },
+      {
+        id: 'beat-fi-karbu',
+        label: 'BeAT FI / eSP / Karbu (Gen 1–2)',
+        years: '2008–2019',
+        rimSize: 'Ring 14',
+        visual: VISUAL_BEAT_OLD,
       },
     ],
   },
@@ -1688,15 +2499,8 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'aerox-alpha',
-        label: 'Aerox Alpha / Connected',
-        years: '2021–2025',
-        rimSize: 'Ring 14',
-        visual: VISUAL_AEROX,
-      },
-      {
-        id: 'aerox-old',
-        label: 'Aerox 155 VVA Old',
-        years: '2017–2020',
+        label: 'Aerox 155 Alpha / Connected / VVA',
+        years: '2017–2025',
         rimSize: 'Ring 14',
         visual: VISUAL_AEROX,
       },
@@ -1708,28 +2512,45 @@ export const BIKE_MODELS: BikeModel[] = [
     shortName: 'Scoopy',
     brand: 'Honda',
     category: 'Matik',
-    rimSize: 'Ring 12',
+    rimSize: 'Ring 12 / 14',
     generations: [
       {
         id: 'scoopy-2021',
-        label: 'Scoopy Prestige / New',
-        years: '2021–2025',
+        label: 'Scoopy Prestige / Donat (Ring 12)',
+        years: '2017–2025',
         rimSize: 'Ring 12',
         visual: VISUAL_SCOOPY,
       },
       {
-        id: 'scoopy-2017',
-        label: 'Scoopy eSP Donat',
-        years: '2017–2020',
-        rimSize: 'Ring 12',
-        visual: VISUAL_SCOOPY,
-      },
-      {
-        id: 'scoopy-2013',
-        label: 'Scoopy FI Ring 14',
-        years: '2013–2016',
+        id: 'scoopy-karbu',
+        label: 'Scoopy Karbu / FI Gen 1 (Ring 14)',
+        years: '2010–2016',
         rimSize: 'Ring 14',
-        visual: VISUAL_SCOOPY,
+        visual: VISUAL_SCOOPY_KARBU,
+      },
+    ],
+  },
+  {
+    id: 'yamaha-mio',
+    name: 'Yamaha Mio',
+    shortName: 'Mio',
+    brand: 'Yamaha',
+    category: 'Matik',
+    rimSize: 'Ring 14',
+    generations: [
+      {
+        id: 'mio-m3',
+        label: 'Mio M3 / S / Z / J / Gear 125',
+        years: '2012–2025',
+        rimSize: 'Ring 14',
+        visual: VISUAL_MIO_M3,
+      },
+      {
+        id: 'mio-sporty',
+        label: 'Mio Sporty / Smile / Karbu 5TL',
+        years: '2003–2012',
+        rimSize: 'Ring 14',
+        visual: VISUAL_MIO_SPORTY,
       },
     ],
   },
@@ -1784,75 +2605,44 @@ export const BIKE_MODELS: BikeModel[] = [
       },
     ],
   },
-  {
-    id: 'yamaha-mio',
-    name: 'Yamaha Mio',
-    shortName: 'Mio',
-    brand: 'Yamaha',
-    category: 'Matik',
-    rimSize: 'Ring 14',
-    generations: [
-      {
-        id: 'mio-m3',
-        label: 'Mio M3 / S / Z / Gear 125',
-        years: '2015–2025',
-        rimSize: 'Ring 14',
-        visual: VISUAL_MIO_M3,
-      },
-      {
-        id: 'mio-sporty',
-        label: 'Mio Sporty / Smile (Karbu)',
-        years: '2004–2012',
-        rimSize: 'Ring 14',
-        visual: VISUAL_MIO_SPORTY,
-      },
-    ],
-  },
 
   // === BEBEK / UNDERBONE INDONESIA ===
   {
     id: 'honda-suprax',
-    name: 'Honda Supra X 125',
-    shortName: 'Supra X 125',
+    name: 'Honda Supra Series',
+    shortName: 'Supra Series',
     brand: 'Honda',
     category: 'Bebek',
     rimSize: 'Ring 17',
     generations: [
       {
         id: 'suprax-fi',
-        label: 'Supra X 125 FI / Helm-In',
-        years: '2014–2025',
+        label: 'Supra X 125 FI / Batman / Helm-In',
+        years: '2007–2025',
         rimSize: 'Ring 17',
         visual: VISUAL_SUPRAX,
       },
       {
-        id: 'suprax-batman',
-        label: 'Supra X 125 Karbu / Batman',
-        years: '2007–2013',
+        id: 'supra-fit',
+        label: 'Supra Fit / Fit X / Supra X 100 Karbu',
+        years: '1997–2009',
         rimSize: 'Ring 17',
-        visual: VISUAL_SUPRAX,
+        visual: VISUAL_SUPRA_FIT,
       },
     ],
   },
   {
     id: 'yamaha-mxking',
-    name: 'Yamaha MX King 150',
-    shortName: 'MX King 150',
+    name: 'Yamaha Jupiter MX / MX King',
+    shortName: 'MX King / JMX',
     brand: 'Yamaha',
     category: 'Bebek',
     rimSize: 'Ring 17',
     generations: [
       {
         id: 'mxking-v2',
-        label: 'MX King 150 V2 (LED)',
-        years: '2019–2025',
-        rimSize: 'Ring 17',
-        visual: VISUAL_MXKING,
-      },
-      {
-        id: 'mxking-v1',
-        label: 'MX King 150 V1',
-        years: '2015–2018',
+        label: 'MX King 150 / Jupiter MX 135',
+        years: '2005–2025',
         rimSize: 'Ring 17',
         visual: VISUAL_MXKING,
       },
@@ -1860,7 +2650,7 @@ export const BIKE_MODELS: BikeModel[] = [
   },
   {
     id: 'suzuki-satria',
-    name: 'Suzuki Satria F150',
+    name: 'Suzuki Satria',
     shortName: 'Satria F150',
     brand: 'Suzuki',
     category: 'Bebek',
@@ -1868,15 +2658,8 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'satria-fi',
-        label: 'Satria F150 FI (Injeksi)',
-        years: '2016–2025',
-        rimSize: 'Ring 17',
-        visual: VISUAL_SATRIA,
-      },
-      {
-        id: 'satria-karbu',
-        label: 'Satria FU 150 Karbu',
-        years: '2009–2015',
+        label: 'Satria F150 FI / FU 150 Karbu',
+        years: '2004–2025',
         rimSize: 'Ring 17',
         visual: VISUAL_SATRIA,
       },
@@ -1884,52 +2667,113 @@ export const BIKE_MODELS: BikeModel[] = [
   },
   {
     id: 'honda-supercub',
-    name: 'Honda Super Cub',
-    shortName: 'Super Cub',
+    name: 'Honda Super Cub & Astrea',
+    shortName: 'Super Cub / Astrea',
     brand: 'Honda',
     category: 'Bebek',
     rimSize: 'Ring 17',
     generations: [
       {
         id: 'supercub-c125',
-        label: 'Super Cub C125',
-        years: '2018–2025',
+        label: 'Super Cub C125 / Astrea / C70',
+        years: '1970–2025',
         rimSize: 'Ring 17',
         visual: VISUAL_SUPERCUB,
       },
     ],
   },
 
-  // === RETRO / VESPA ===
+  // === RETRO & KLASIK ===
   {
     id: 'vespa-sprint',
-    name: 'Vespa Sprint 150',
-    shortName: 'Vespa Sprint',
+    name: 'Vespa Matic',
+    shortName: 'Vespa Matic',
     brand: 'Vespa',
     category: 'Retro',
     rimSize: 'Ring 12',
     generations: [
       {
         id: 'sprint-iget',
-        label: 'Sprint 150 S i-Get ABS',
-        years: '2017–2025',
-        rimSize: 'Ring 12',
-        visual: VISUAL_VESPA,
-      },
-      {
-        id: 'sprint-3v',
-        label: 'Sprint 150 3V',
-        years: '2014–2016',
+        label: 'Sprint 150 / Primavera / LX i-Get',
+        years: '2014–2025',
         rimSize: 'Ring 12',
         visual: VISUAL_VESPA,
       },
     ],
   },
+  {
+    id: 'honda-win-100',
+    name: 'Honda Win 100',
+    shortName: 'Honda Win 100',
+    brand: 'Honda',
+    category: 'Retro',
+    rimSize: 'Ring 18 / 17',
+    generations: [
+      {
+        id: 'win-100-std',
+        label: 'Honda Win 100 Standar / Semi-Trail',
+        years: '1984–2005',
+        rimSize: 'Ring 18 / 17',
+        visual: VISUAL_HONDA_WIN,
+      },
+    ],
+  },
 
-  // === SPORT ===
+  // === SPORT (2-TAK LEGENDARIS & 4-TAK) ===
+  {
+    id: 'yamaha-rxking',
+    name: 'Yamaha RX-King 135',
+    shortName: 'RX-King',
+    brand: 'Yamaha',
+    category: 'Sport',
+    rimSize: 'Ring 18',
+    generations: [
+      {
+        id: 'rxking-master',
+        label: 'RX-King 135 Master / Cobra (2-Tak)',
+        years: '1983–2009',
+        rimSize: 'Ring 18',
+        visual: VISUAL_RXKING,
+      },
+    ],
+  },
+  {
+    id: 'kawasaki-ninja-r',
+    name: 'Kawasaki Ninja 150 R / SS',
+    shortName: 'Ninja 150 R',
+    brand: 'Kawasaki',
+    category: 'Sport',
+    rimSize: 'Ring 17',
+    generations: [
+      {
+        id: 'ninja-150-ss',
+        label: 'Ninja 150 SS / R Super KIPS (2-Tak)',
+        years: '1996–2015',
+        rimSize: 'Ring 17',
+        visual: VISUAL_NINJA_R,
+      },
+    ],
+  },
+  {
+    id: 'kawasaki-ninja-rr',
+    name: 'Kawasaki Ninja 150 RR',
+    shortName: 'Ninja 150 RR',
+    brand: 'Kawasaki',
+    category: 'Sport',
+    rimSize: 'Ring 17',
+    generations: [
+      {
+        id: 'ninja-rr-new',
+        label: 'Ninja 150 RR New / Old ZX-150',
+        years: '2002–2015',
+        rimSize: 'Ring 17',
+        visual: VISUAL_NINJA_RR,
+      },
+    ],
+  },
   {
     id: 'kawasaki-zx25r',
-    name: 'Kawasaki Ninja',
+    name: 'Kawasaki Ninja 250 / ZX-25R',
     shortName: 'Ninja ZX-25R',
     brand: 'Kawasaki',
     category: 'Sport',
@@ -1937,36 +2781,70 @@ export const BIKE_MODELS: BikeModel[] = [
     generations: [
       {
         id: 'ninja-zx25r',
-        label: 'Ninja ZX-25R / RR',
-        years: '2020–2025',
-        rimSize: 'Ring 17',
-        visual: VISUAL_NINJA,
-      },
-      {
-        id: 'ninja-250fi',
-        label: 'All New Ninja 250 FI',
-        years: '2018–2024',
+        label: 'Ninja ZX-25R / 250 FI',
+        years: '2008–2025',
         rimSize: 'Ring 17',
         visual: VISUAL_NINJA,
       },
     ],
   },
 
-  // === SUPERMOTO ===
+  // === TRAIL & SUPERMOTO ===
+  {
+    id: 'kawasaki-klx',
+    name: 'Kawasaki KLX & D-Tracker',
+    shortName: 'KLX Series',
+    brand: 'Kawasaki',
+    category: 'Supermoto',
+    rimSize: 'Ring 17 / 21-18',
+    generations: [
+      {
+        id: 'klx-dtracker',
+        label: 'KLX 150 D-Tracker Supermoto (Ring 17)',
+        years: '2010–2025',
+        rimSize: 'Ring 17',
+        visual: VISUAL_KLX150,
+      },
+      {
+        id: 'klx-150-bf',
+        label: 'KLX 150 BF / SE / S / 230 Trail (21/18)',
+        years: '2009–2025',
+        rimSize: 'Ring 21 / 18',
+        visual: VISUAL_KLX150_TRAIL,
+      },
+    ],
+  },
   {
     id: 'honda-crf-supermoto',
-    name: 'Honda CRF150L Supermoto',
-    shortName: 'CRF Supermoto',
+    name: 'Honda CRF150L',
+    shortName: 'CRF150L',
     brand: 'Honda',
     category: 'Supermoto',
     rimSize: 'Ring 17 Wide',
     generations: [
       {
-        id: 'crf-150l',
+        id: 'crf-150l-sm',
         label: 'CRF150L Supermoto',
         years: '2017–2025',
         rimSize: 'Ring 17 Wide',
         visual: VISUAL_CRF,
+      },
+    ],
+  },
+  {
+    id: 'yamaha-wr155r',
+    name: 'Yamaha WR155R',
+    shortName: 'WR155R',
+    brand: 'Yamaha',
+    category: 'Supermoto',
+    rimSize: 'Ring 17 Wide',
+    generations: [
+      {
+        id: 'wr155r-sm',
+        label: 'WR155R Supermoto / Dual-Sport',
+        years: '2020–2025',
+        rimSize: 'Ring 17 Wide',
+        visual: VISUAL_WR155R,
       },
     ],
   },

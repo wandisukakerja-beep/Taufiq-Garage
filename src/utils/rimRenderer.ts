@@ -290,15 +290,51 @@ function buildPrecisionMasks(
     polyFloat[i] = rawPoly[p + 3] / 255;
   }
 
-  // 2. Edge-snapping Guided Filter: snaps mask borders onto real image contours
-  const guideRadius = Math.max(4, Math.round(w * 0.005));
-  const snapped = guidedFilterMask(guide, polyFloat, w, h, guideRadius, 0.0022);
+  // 2. Edge-snapping Guided Filter: tight radius snaps onto real panel boundaries without leaking onto seat/dek
+  const guideRadius = Math.max(3, Math.round(w * 0.0032));
+  const snapped = guidedFilterMask(guide, polyFloat, w, h, guideRadius, 0.0018);
 
   // 3. Multi-scale neighborhood means for panel seam (nat) & emblem/sticker extraction
   const smallR = Math.max(2, Math.round(w * 0.002));
   const emblemR = Math.max(7, Math.round(w * 0.0085));
   const meanSmall = boxFilterFloat(lumArr, w, h, smallR);
   const meanLarge = boxFilterFloat(lumArr, w, h, emblemR);
+
+  // Universal border-connected studio background BFS: cleanly isolates seamless studio
+  // wall/floor from BOTH Pearl White fairings AND bright specular highlights on glossy black tanks!
+  const outerStudioBg = new Uint8Array(n);
+  {
+    const q = new Int32Array(n);
+    let qHead = 0;
+    let qTail = 0;
+    const bgMinC = visual.isLightBase ? 242 : 226;
+    const bgMaxChroma = visual.isLightBase ? 9 : 14;
+    const pushBg = (px: number, py: number) => {
+      const idx = py * w + px;
+      if (outerStudioBg[idx]) return;
+      if (minCArr[idx] >= bgMinC && chromaArr[idx] <= bgMaxChroma) {
+        outerStudioBg[idx] = 1;
+        q[qTail++] = idx;
+      }
+    };
+    for (let x = 0; x < w; x++) {
+      pushBg(x, 0);
+      pushBg(x, h - 1);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      pushBg(0, y);
+      pushBg(w - 1, y);
+    }
+    while (qHead < qTail) {
+      const idx = q[qHead++];
+      const x = idx % w;
+      const y = (idx - x) / w;
+      if (x > 0) pushBg(x - 1, y);
+      if (x + 1 < w) pushBg(x + 1, y);
+      if (y > 0) pushBg(x, y - 1);
+      if (y + 1 < h) pushBg(x, y + 1);
+    }
+  }
 
   // Pre-build quick lookup for optional explicit emblem boxes (extra sensitivity)
   const boxes = visual.emblemBoxes ?? [];
@@ -314,32 +350,74 @@ function buildPrecisionMasks(
       const i = row + x;
       const s = snapped[i];
       if (s <= 0.03 && polyFloat[i] <= 0.03) continue;
+      if (outerStudioBg[i]) continue;
 
       const lum = lumArr[i];
       const chroma = chromaArr[i];
       const minC = minCArr[i];
 
-      // Hard studio background & clear glass/white-highlight cutoff (zero outer bleed)
-      if (minC > 224 && chroma < 16) continue;
-      if (lum > 230) continue;
+      if (visual.isLightBase) {
+        // Pearl White OEM motorcycle (e.g., Vario 125 Old KZR 2012 Putih / Vario 125 LED Putih):
+        // Paint ONLY smooth white body panels; keep ALL colored striping (blue/red), black graphics,
+        // black seat, matte dek, mirrors & floorboard 100% untouched on top!
+        if (lum < 116) continue;
 
-      // Crisp edge-snapped alpha (tight S-curve eliminates foggy polygon halo)
-      let alpha = smoothstep(0.16, 0.84, s);
-      // Constrain guided expansion so it never spills far beyond polygon safety margin
-      if (polyFloat[i] === 0 && alpha < 0.45) alpha = 0;
+        let alpha = smoothstep(0.14, 0.78, s);
+        if (polyFloat[i] < 0.04) alpha = 0;
 
-      // Smooth anti-aliased boundary against bright white studio background
-      const bgGuard = minC > 198 ? smoothstep(224, 198, minC) : 1.0;
-      // Preserve deep black crevices / nat / panel seams sharply
-      const darkSeamGuard = lum < 20 ? 0.06 + 0.94 * smoothstep(7, 20, lum) : 1.0;
+        // Protect vivid colored factory stickers/striping (e.g., KZR blue striping) cleanly on top layer
+        const stickerChromaGuard = chroma > 14 ? smoothstep(26, 14, chroma) : 1.0;
+        const whiteBodyGate = smoothstep(116, 152, lum);
+        const valleyDepth = meanSmall[i] - lum;
+        const valley =
+          lum < 195 && valleyDepth > 14 ? smoothstep(14, 34, valleyDepth) : 0;
+        valleyMask[i] = valley;
 
-      // Local dark valley = physical panel gap (nat), vent slot, or bolt recess
+        alpha *= whiteBodyGate * stickerChromaGuard;
+        bodyAlpha[i] = alpha;
+
+        if (alpha > 0.05) {
+          const colorDecal = smoothstep(14, 24, chroma);
+          const nx = x / w;
+          let inEmblemBox = false;
+          for (let b = 0; b < boxes.length; b++) {
+            const box = boxes[b];
+            if (nx >= box[0] && nx <= box[2] && ny >= box[1] && ny <= box[3]) {
+              inEmblemBox = true;
+              break;
+            }
+          }
+          const darkDrop = meanLarge[i] - lum;
+          const darkEmblem = inEmblemBox
+            ? smoothstep(14, 34, darkDrop)
+            : smoothstep(38, 64, darkDrop);
+          rawDecal[i] = Math.max(colorDecal, darkEmblem);
+        }
+        continue;
+      }
+
+      // Gloss/Matte dark OEM motorcycle:
+      // NEVER punch holes in deep glossy black centers (lum 3..18 IS the main painted surface!).
+      // Clamp strictly inside calibrated polygon boundary so seat, dek, frame & mirrors stay 100% untouched.
+      if (polyFloat[i] < 0.04) continue;
+      let alpha = smoothstep(0.14, 0.78, Math.min(1, s * 0.65 + polyFloat[i] * 0.45));
+
+      // Soft anti-aliased edge guard right along the studio backdrop boundary
+      const isNearBg =
+        (x > 0 && outerStudioBg[i - 1]) ||
+        (x + 1 < w && outerStudioBg[i + 1]) ||
+        (y > 0 && outerStudioBg[i - w]) ||
+        (y + 1 < h && outerStudioBg[i + w]);
+      const bgGuard =
+        isNearBg && minC > 195 ? smoothstep(232, 195, minC) : 1.0;
+
+      // Local narrow seam valley (used ONLY for subtle 3D crease shading, never cutting holes in paint!)
       const valleyDepth = meanSmall[i] - lum;
       const valley =
-        lum < 34 && valleyDepth > 10 ? smoothstep(10, 26, valleyDepth) : 0;
+        lum < 34 && valleyDepth > 12 ? smoothstep(12, 28, valleyDepth) : 0;
       valleyMask[i] = valley;
 
-      alpha *= bgGuard * darkSeamGuard * (1 - valley * 0.62);
+      alpha *= bgGuard;
       bodyAlpha[i] = alpha;
 
       // === TOP-LAYER EMBLEM, LOGO, LETTERING & STICKER DETECTOR ===
@@ -457,11 +535,62 @@ async function buildSemanticMask(
   const clearSpec = new Float32Array(n);
   const excludeBoxes = visual.maskExcludeBoxes ?? [];
 
+  // Border-connected studio background BFS: cleanly isolates outer white studio backdrop
+  // WITHOUT ever punching holes or leaving 1px white fringes on Pearl White OEM painted body fairings!
+  const outerStudioBg = new Uint8Array(n);
+  {
+    const q = new Int32Array(n);
+    let qHead = 0;
+    let qTail = 0;
+    const bgMinC = visual.isLightBase ? 248 : 232;
+    const bgMaxChroma = visual.isLightBase ? 8 : 13;
+    const pushBg = (px: number, py: number) => {
+      const idx = py * w + px;
+      if (outerStudioBg[idx]) return;
+      const p = idx * 4;
+      const r = origData[p];
+      const g = origData[p + 1];
+      const b = origData[p + 2];
+      const minC = Math.min(r, g, b);
+      const chroma = Math.max(r, g, b) - minC;
+      if (minC >= bgMinC && chroma <= bgMaxChroma) {
+        if (visual.isLightBase) {
+          // Stop flood-fill strictly at the pixel-exact AI magenta silhouette edge
+          const mr = maskData[p];
+          const mg = maskData[p + 1];
+          const mb = maskData[p + 2];
+          const refMag = Math.max(0, Math.min(mr - mg, (mb - mg) * 1.45));
+          if (refMag > 16) return;
+        }
+        outerStudioBg[idx] = 1;
+        q[qTail++] = idx;
+      }
+    };
+    for (let x = 0; x < w; x++) {
+      pushBg(x, 0);
+      pushBg(x, h - 1);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      pushBg(0, y);
+      pushBg(w - 1, y);
+    }
+    while (qHead < qTail) {
+      const idx = q[qHead++];
+      const x = idx % w;
+      const y = (idx - x) / w;
+      if (x > 0) pushBg(x - 1, y);
+      if (x + 1 < w) pushBg(x + 1, y);
+      if (y > 0) pushBg(x, y - 1);
+      if (y + 1 < h) pushBg(x, y + 1);
+    }
+  }
+
   for (let y = 0; y < h; y++) {
     const ny = y / h;
     const row = y * w;
     for (let x = 0; x < w; x++) {
       const i = row + x;
+      if (outerStudioBg[i]) continue;
 
       if (excludeBoxes.length > 0) {
         const nx = x / w;
@@ -485,8 +614,8 @@ async function buildSemanticMask(
       const maxC = Math.max(origR, origG, origB);
       const origChroma = maxC - minC;
 
-      // Hard protection for pure white studio background
-      if (minC > 235 && origChroma < 12) continue;
+      // For non-light OEM bikes, also reject enclosed pure-white studio gaps (e.g. spoke gaps)
+      if (!visual.isLightBase && minC > 235 && origChroma < 12) continue;
 
       const mr = maskData[p];
       const mg = maskData[p + 1];
@@ -503,8 +632,13 @@ async function buildSemanticMask(
 
       let alpha = smoothstep(7, 25, netMag);
 
-      // Clean anti-aliased edge against bright white studio floor/backdrop
-      if (minC > 220 && origChroma < 14) {
+      // Protect vivid colored factory striping stickers cleanly on outermost top layer for light OEM bikes
+      if (visual.isLightBase && origChroma > 24) {
+        alpha *= smoothstep(42, 24, origChroma);
+      }
+
+      // Clean anti-aliased edge right against studio backdrop
+      if (!visual.isLightBase && minC > 220 && origChroma < 14) {
         alpha *= smoothstep(235, 220, minC);
       }
 
@@ -515,12 +649,18 @@ async function buildSemanticMask(
       const spec = clamp01((mg - mr * 0.08) / 205);
       const refDiff = clamp01((mr - mg * 0.52) / 236);
       const origLum = 0.299 * origR + 0.587 * origG + 0.114 * origB;
-      const origNorm = clamp01((origLum - 6) / 138);
 
-      // Keep physical panel seams (nat), grooves, and bolts razor-crisp
-      const seamFactor = origLum < 20 ? 0.44 + 0.56 * smoothstep(6, 20, origLum) : 1.0;
-
-      diffuseShade[i] = clamp01((refDiff * 0.74 + origNorm * 0.26) * seamFactor);
+      if (visual.isLightBase) {
+        // White OEM body shading: smooth 3D contour directly from studio-lit magenta + white luminance
+        const origNorm = clamp01((origLum - 110) / 140);
+        const seamFactor = origLum < 128 ? 0.52 + 0.48 * smoothstep(55, 128, origLum) : 1.0;
+        diffuseShade[i] = clamp01((refDiff * 0.78 + origNorm * 0.22) * seamFactor);
+      } else {
+        const origNorm = clamp01((origLum - 6) / 138);
+        // Keep physical panel seams (nat), grooves, and bolts razor-crisp
+        const seamFactor = origLum < 20 ? 0.44 + 0.56 * smoothstep(6, 20, origLum) : 1.0;
+        diffuseShade[i] = clamp01((refDiff * 0.74 + origNorm * 0.26) * seamFactor);
+      }
       clearSpec[i] = spec;
     }
   }
@@ -590,11 +730,14 @@ export async function renderBikeCustomization(
     return visual.preRenderedFinishes[rimColor.id];
   }
 
+  const isNativeRimColor = visual.hasDarkRims
+    ? rimColor.id === 'black-oem' && rimFinish === 'gloss'
+    : rimColor.id === 'metallic-silver' && rimFinish === 'gloss';
+
   if (
     isOriginalBody &&
     !visual.preRenderedFinishes &&
-    rimColor.id === 'metallic-silver' &&
-    rimFinish === 'gloss'
+    isNativeRimColor
   ) {
     return visual.baseImage;
   }
@@ -616,9 +759,7 @@ export async function renderBikeCustomization(
         visual.preRenderedFinishes[rimColor.id] &&
         rimFinish === rimColor.defaultFinish
     ) ||
-    (!visual.preRenderedFinishes &&
-      rimColor.id === 'metallic-silver' &&
-      rimFinish === 'gloss');
+    (!visual.preRenderedFinishes && isNativeRimColor);
 
   const baseImg = await loadImage(startSrc);
   const w = baseImg.naturalWidth;
@@ -654,6 +795,7 @@ export async function renderBikeCustomization(
   // =========================================================================
   // PASS 1: PIXEL-EXACT SEMANTIC BODY & BODY KIT PAINT + TOP-LAYER EMBLEMS
   // =========================================================================
+  let paintedBodyGuard: Float32Array | null = null;
   if (!isOriginalBody) {
     const [br, bg, bb] = hexToRgb(bodyColor.hex);
     const bodyTargetLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
@@ -673,6 +815,7 @@ export async function renderBikeCustomization(
       : null;
 
     if (semMask) {
+      paintedBodyGuard = semMask.bodyAlpha;
       const { bodyAlpha, diffuseShade, clearSpec, emblemOnLight } = semMask;
       const n = w * h;
 
@@ -837,52 +980,75 @@ export async function renderBikeCustomization(
           const origB = data[p + 2];
 
           const lum = 0.299 * origR + 0.587 * origG + 0.114 * origB;
-          const rawNorm = clamp01(((lum - 8) / 106) * lumScale);
+          // Smooth studio 3D illumination lift ensures even deep glossy black panels receive
+          // 100% uniform, rich factory pigment coverage with zero blotchy dark centers!
+          const rawNorm = visual.isLightBase
+            ? clamp01(((lum - 118) / 132) * lumScale)
+            : clamp01(
+                0.28 + Math.pow(clamp01((lum - 4) / 148), 0.66) * 0.72 * lumScale
+              );
           const shaped = Math.pow(rawNorm, bodyContrastExp);
-          const spec =
-            Math.pow(Math.max(0, (lum - 88) / 118), specExp) * bodySpecBoost;
-          const seamDarken = 1 - valleyMask[idx] * 0.32;
+          const rawSpec = visual.isLightBase
+            ? clamp01((lum - 218) / 37)
+            : clamp01((lum - 108) / 136);
+          const spec = Math.pow(rawSpec, specExp) * bodySpecBoost;
+          const seamDarken = 1 - valleyMask[idx] * 0.24;
 
-          let outR: number;
-          let outG: number;
-          let outB: number;
+          let baseR: number;
+          let baseG: number;
+          let baseB: number;
 
           if (isDarkStealth) {
-            const matteShade = Math.min(1.0, 0.28 + shaped * 0.58);
-            outR = (br * (0.45 + matteShade * 0.88) + spec * 46) * seamDarken;
-            outG = (bg * (0.45 + matteShade * 0.88) + spec * 47) * seamDarken;
-            outB = (bb * (0.45 + matteShade * 0.88) + spec * 50) * seamDarken;
+            const floor = bodyFinish === 'doff' ? 0.40 : 0.32;
+            const gain = bodyFinish === 'doff' ? 0.72 : 0.84;
+            const lit = (floor + shaped * gain) * seamDarken;
+            const dr = Math.max(br, 26);
+            const dg = Math.max(bg, 27);
+            const db = Math.max(bb, 30);
+            baseR = dr * lit;
+            baseG = dg * lit;
+            baseB = db * lit;
           } else if (isPearl) {
-            const lit = (0.56 + shaped * 0.46) * seamDarken;
-            const pearlLift = spec * 68;
-            outR = br * lit + pearlLift;
-            outG = bg * lit + pearlLift;
-            outB = bb * lit + pearlLift * 1.04;
+            const floor = bodyFinish === 'doff' ? 0.56 : 0.50;
+            const gain = bodyFinish === 'doff' ? 0.44 : 0.52;
+            const lit = (floor + shaped * gain) * seamDarken;
+            baseR = br * lit;
+            baseG = bg * lit;
+            baseB = bb * lit;
           } else if (isCandy) {
-            const candyLit = (0.26 + shaped * 1.02) * seamDarken;
-            const midGlow = Math.sin(clamp01(rawNorm) * Math.PI) * 0.22;
-            const cr = br * (candyLit + midGlow);
-            const cg = bg * (candyLit + midGlow * 0.65);
-            const cb = bb * (candyLit + midGlow * 0.65);
+            const lit = (0.24 + shaped * 1.02) * seamDarken;
+            const midGlow = Math.sin(rawNorm * Math.PI) * 0.20;
+            const cr = br * (lit + midGlow);
+            const cg = bg * (lit + midGlow * 0.68);
+            const cb = bb * (lit + midGlow * 0.68);
             const cLum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
-            const satBoost = 1.16;
-            outR = cLum + (cr - cLum) * satBoost + spec * (195 + br * 0.35);
-            outG = cLum + (cg - cLum) * satBoost + spec * (185 + bg * 0.35);
-            outB = cLum + (cb - cLum) * satBoost + spec * (185 + bb * 0.35);
+            const satBoost = 1.18;
+            baseR = cLum + (cr - cLum) * satBoost;
+            baseG = cLum + (cg - cLum) * satBoost;
+            baseB = cLum + (cb - cLum) * satBoost;
           } else if (isMetallic) {
-            const metalLit = (0.28 + shaped * 0.94) * seamDarken;
-            const flakeBoost = Math.pow(rawNorm, 1.4) * 0.16;
-            outR = br * (metalLit + flakeBoost) + spec * (175 + br * 0.38);
-            outG = bg * (metalLit + flakeBoost) + spec * (175 + bg * 0.38);
-            outB = bb * (metalLit + flakeBoost) + spec * (175 + bb * 0.38);
+            const lit = (0.26 + shaped * 0.94) * seamDarken;
+            const flake = Math.pow(rawNorm, 1.35) * 0.18;
+            baseR = br * (lit + flake);
+            baseG = bg * (lit + flake);
+            baseB = bb * (lit + flake);
           } else {
-            const solidFloor = bodyFinish === 'doff' ? 0.38 : 0.31;
-            const solidGain = bodyFinish === 'doff' ? 0.74 : 0.88;
-            const lit = (solidFloor + shaped * solidGain) * seamDarken;
-            outR = br * lit + spec * (165 + br * 0.32);
-            outG = bg * lit + spec * (165 + bg * 0.32);
-            outB = bb * lit + spec * (165 + bb * 0.32);
+            const floor = bodyFinish === 'doff' ? 0.34 : bodyFinish === 'satin' ? 0.30 : 0.26;
+            const gain = bodyFinish === 'doff' ? 0.78 : bodyFinish === 'satin' ? 0.86 : 0.96;
+            const lit = (floor + shaped * gain) * seamDarken;
+            baseR = br * lit;
+            baseG = bg * lit;
+            baseB = bb * lit;
           }
+
+          const specBlend = clamp01(spec * (isPearl ? 0.58 : isDarkStealth ? 0.52 : 0.92));
+          const specTintR = isPearl ? 255 : 244 + br * 0.04;
+          const specTintG = isPearl ? 255 : 245 + bg * 0.04;
+          const specTintB = isPearl ? 255 : 248 + bb * 0.03;
+
+          const outR = baseR * (1 - specBlend) + specTintR * specBlend;
+          const outG = baseG * (1 - specBlend) + specTintG * specBlend;
+          const outB = baseB * (1 - specBlend) + specTintB * specBlend;
 
           let paintedR = origR * (1 - bAlpha) + outR * bAlpha;
           let paintedG = origG * (1 - bAlpha) + outG * bAlpha;
@@ -944,10 +1110,17 @@ export async function renderBikeCustomization(
         const ny = y / h;
         for (let x = x0; x <= x1; x++) {
           const nx = x / w;
-          const zoneAlpha = getZoneMaskAlpha(nx, ny, zone);
+          let zoneAlpha = getZoneMaskAlpha(nx, ny, zone);
           if (zoneAlpha <= 0) continue;
 
-          const idx = (y * w + x) * 4;
+          // Strictly prevent wheel rim paint from ever bleeding onto painted body/fender panels
+          const pixelIdx = y * w + x;
+          if (paintedBodyGuard && paintedBodyGuard[pixelIdx] > 0.05) {
+            zoneAlpha *= Math.max(0, 1 - paintedBodyGuard[pixelIdx] * 1.45);
+            if (zoneAlpha <= 0.01) continue;
+          }
+
+          const idx = pixelIdx * 4;
           const r = data[idx];
           const g = data[idx + 1];
           const b = data[idx + 2];
@@ -963,16 +1136,32 @@ export async function renderBikeCustomization(
             const delta = lum - bLum;
             if (delta <= 14) continue;
             pixelMask = Math.min(1, (delta - 14) / 36);
+          } else if (visual.hasDarkRims) {
+            // Dark/Black OEM Alloy Wheel Mode (e.g., Vario 125 Old KZR Putih):
+            // Zone outer ellipse hugs the alloy rim lip strictly inside the rubber tire;
+            // paint dark alloy rim & spokes while preserving white studio gaps through spokes!
+            const minC = Math.min(r, g, b);
+            const maxC = Math.max(r, g, b);
+            const chroma = maxC - minC;
+
+            if (minC > 196 && chroma < 16) continue;
+            if (lum > 188) continue;
+            if (chroma > 42) continue;
+
+            const whiteGuard = lum > 135 ? smoothstep(188, 135, lum) : 1.0;
+            const chromaGuard = chroma > 24 ? smoothstep(42, 24, chroma) : 1.0;
+            pixelMask = whiteGuard * chromaGuard;
           } else {
             const minC = Math.min(r, g, b);
             const maxC = Math.max(r, g, b);
             const chroma = maxC - minC;
 
-            if (lum < 68) continue;
+            // Smooth shaded-spoke silver rim detection (captures shaded spokes evenly without touching black rubber tires)
+            if (lum < 48) continue;
             if (minC > 236 && chroma < 14) continue;
             if (chroma > 44) continue;
 
-            const darkRamp = Math.min(1, (lum - 68) / 34);
+            const darkRamp = smoothstep(48, 86, lum);
             const whiteGuard = minC > 224 ? Math.max(0, (238 - minC) / 14) : 1;
             const chromaGuard = chroma > 24 ? Math.max(0, (44 - chroma) / 20) : 1;
 
@@ -982,9 +1171,13 @@ export async function renderBikeCustomization(
           const alpha = zoneAlpha * pixelMask;
           if (alpha <= 0.01) continue;
 
-          const baseShade = Math.max(0.08, Math.min(1.18, lum / 215));
+          const baseShade = visual.hasDarkRims
+            ? clamp01(0.28 + (lum / 128) * 0.82)
+            : Math.max(0.08, Math.min(1.18, lum / 215));
           const shapedShade = Math.pow(baseShade, contrastExp);
-          const spec = Math.pow(Math.max(0, (lum - 175) / 75), 2.1) * specularBoost;
+          const spec = visual.hasDarkRims
+            ? Math.pow(Math.max(0, (lum - 62) / 92), 1.9) * specularBoost
+            : Math.pow(Math.max(0, (lum - 175) / 75), 2.1) * specularBoost;
           const gain = (0.72 + rimColor.brightness * 0.45) * shapedShade;
 
           let outR: number;
@@ -992,10 +1185,17 @@ export async function renderBikeCustomization(
           let outB: number;
 
           if (rimColor.id === 'black-oem' || targetLum < 0.18) {
-            const darkScale = 0.24 + rimColor.brightness * 0.25;
-            outR = r * darkScale * shapedShade + spec * 155;
-            outG = g * darkScale * shapedShade + spec * 158;
-            outB = b * darkScale * shapedShade + spec * 165;
+            if (visual.hasDarkRims) {
+              const darkLit = 0.55 + shapedShade * 0.55;
+              outR = r * darkLit + spec * 95;
+              outG = g * darkLit + spec * 98;
+              outB = b * darkLit + spec * 105;
+            } else {
+              const darkScale = 0.24 + rimColor.brightness * 0.25;
+              outR = r * darkScale * shapedShade + spec * 155;
+              outG = g * darkScale * shapedShade + spec * 158;
+              outB = b * darkScale * shapedShade + spec * 165;
+            }
           } else if (rimColor.id === 'pearl-white') {
             const whiteLift = Math.min(1.0, 0.58 + shapedShade * 0.45);
             outR = 244 * whiteLift + spec * 35;
@@ -1080,12 +1280,16 @@ async function computeStudioBgMask(
   rctx.drawImage(refImg, 0, 0, w, h);
   const data = rctx.getImageData(0, 0, w, h).data;
 
-  // Optional body mask check so even Pearl White body paint is 100% protected
+  // Optional body mask check so even Pearl White body paint is 100% protected from behind-bike watermark
   let bodyAlpha: Float32Array | null = null;
   if (visual?.bodyMaskImage) {
     const maskKey = `dl-bg::${visual.baseImage}`;
     const sem = await buildSemanticMask(maskKey, visual, data, w, h);
     if (sem) bodyAlpha = sem.bodyAlpha;
+  } else if (visual?.isLightBase && visual.bodyPolygons) {
+    const maskKey = `dl-bg-poly::${visual.baseImage}`;
+    const poly = buildPrecisionMasks(maskKey, visual, data, w, h);
+    if (poly) bodyAlpha = poly.bodyAlpha;
   }
 
   const lumArr = new Float32Array(n);
@@ -1115,6 +1319,12 @@ async function computeStudioBgMask(
   const isBgPixel = (idx: number, y: number): boolean => {
     if (bodyAlpha && bodyAlpha[idx] > 0.08) return false;
     const chroma = chromaArr[idx];
+    if (visual?.isLightBase) {
+      if (chroma > 10) return false;
+      const lum = lumArr[idx];
+      const thresh = y >= floorStartY ? 228 : 244;
+      return lum >= thresh;
+    }
     if (chroma > 18) return false;
     const lum = lumArr[idx];
     const thresh = y >= floorStartY ? 184 : 216;

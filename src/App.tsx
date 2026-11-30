@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
+  ArrowLeft,
   Bookmark,
   Calendar,
   Check,
   Copy,
+  LayoutGrid,
   Palette,
   RotateCcw,
   Search,
@@ -96,6 +98,8 @@ export default function App() {
   const [specModalOpen, setSpecModalOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [welcomeBannerOpen, setWelcomeBannerOpen] = useState(true);
+  const [isBikePickerOpen, setIsBikePickerOpen] = useState(false);
+  const simStageRef = useRef<HTMLDivElement>(null);
 
   const [savedRefs, setSavedRefs] = useState<StoredBuildRef[]>(() => {
     try {
@@ -115,8 +119,22 @@ export default function App() {
   }, [savedRefs]);
 
   const handleSelectBike = (bike: BikeModel) => {
+    const q = bikeSearch.trim().toLowerCase();
+    const matchedGen = q
+      ? bike.generations.find(
+          (g) =>
+            g.label.toLowerCase().includes(q) || g.years.toLowerCase().includes(q)
+        )
+      : undefined;
     setSelectedBike(bike);
-    setSelectedGeneration(bike.generations[0]);
+    setSelectedGeneration(matchedGen ?? bike.generations[0]);
+    setIsBikePickerOpen(false);
+    window.requestAnimationFrame(() => {
+      simStageRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
   };
 
   const savedBuilds: SavedBuild[] = savedRefs
@@ -258,6 +276,7 @@ export default function App() {
     setRimFinish(build.rimFinish);
     setActiveBodyColor(build.bodyColor);
     setBodyFinish(build.bodyFinish);
+    setIsBikePickerOpen(false);
     if (build.rimColor.id.startsWith('custom-rim-')) {
       setCustomRimHex(build.rimColor.hex);
     }
@@ -445,165 +464,228 @@ export default function App() {
       </header>
 
       <main>
-        {/* Main Studio Configurator */}
-        <section id="simulasi" className="scroll-mt-24 pt-5 pb-16 sm:pt-7">
-          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-            {/* Step 1: High-Contrast Garage Selector Panel (Models + Years/Generations) */}
-            <div className="mb-7 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm">
-              {/* Top Dark Garage Strip */}
-              <div className="flex flex-col justify-between gap-3 bg-zinc-950 px-4 py-4 text-white sm:px-6 lg:flex-row lg:items-center">
-                <div>
-                  <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-400">
-                    <span>{BIKE_MODELS.length} Model Motor Indonesia</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{totalGenerations} Generasi / Tahun</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Super HD Body-Only Mask</span>
-                  </div>
-                  <h2 className="mt-0.5 font-display text-base font-bold tracking-tight text-white sm:text-lg">
-                    Pilih Motor &amp; Tahun Produksi
-                  </h2>
-                </div>
+        {/* Main Studio Configurator — Focused Simulation Mode */}
+        <section id="simulasi" className="scroll-mt-24 pt-4 pb-16 sm:pt-6">
+          <div
+            ref={simStageRef}
+            className="mx-auto max-w-[1280px] scroll-mt-24 px-4 sm:px-6 lg:px-8"
+          >
+            {/* Compact Active Motor Bar (Focus Mode) OR Expanded Full Garage Picker */}
+            {!isBikePickerOpen ? (
+              <div className="mb-5 rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-2.5 shadow-2xs sm:px-4">
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                  {/* Active Motor Summary + Instant "Ganti Motor" Button */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-white">
+                        <img
+                          src={
+                            selectedGeneration.visual.beforeImage ??
+                            selectedGeneration.visual.baseImage
+                          }
+                          alt={selectedBike.name}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-[11px] font-medium text-zinc-500">
+                          Motor Aktif · {selectedBike.brand} · {selectedGeneration.rimSize}
+                        </p>
+                        <p className="truncate font-display text-sm font-bold text-zinc-950 sm:text-base">
+                          {selectedBike.name}
+                        </p>
+                      </div>
+                    </div>
 
-                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-                  {/* Search Motor (16px on mobile prevents iOS Safari zoom) */}
-                  <div className="relative w-full sm:w-56">
-                    <Search
-                      className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      value={bikeSearch}
-                      onChange={(e) => setBikeSearch(e.target.value)}
-                      placeholder="Cari BeAT 2015, NMAX, Vario..."
-                      aria-label="Cari nama atau tahun motor"
-                      className="h-[40px] w-full rounded-lg border border-white/15 bg-white/10 pr-3 pl-8 text-base text-white placeholder:text-zinc-400 focus:border-white/40 focus:bg-white/15 focus:outline-none sm:h-[36px] sm:text-xs"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsBikePickerOpen(true)}
+                      className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 whitespace-nowrap"
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Ganti Motor ({BIKE_MODELS.length})</span>
+                    </button>
                   </div>
 
-                  {/* Category Tabs (Smooth touch horizontal scroll on phone) */}
-                  <div
-                    role="tablist"
-                    aria-label="Filter kategori motor"
-                    className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-white/10 p-1 sm:inline-flex sm:flex-wrap"
-                  >
-                    {BIKE_CATEGORIES.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        role="tab"
-                        aria-selected={bikeCategory === cat}
-                        onClick={() => setBikeCategory(cat)}
-                        className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                          bikeCategory === cat
-                            ? 'bg-white text-zinc-950 shadow-xs'
-                            : 'text-zinc-300 hover:text-white'
-                        }`}
+                  {/* Quick Inline Generation / Year Switcher */}
+                  {selectedBike.generations.length > 1 && (
+                    <div className="flex items-center gap-2 border-t border-zinc-100 pt-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
+                      <span className="hidden items-center gap-1 text-[11px] font-medium text-zinc-500 whitespace-nowrap sm:inline-flex">
+                        <Calendar className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                        Varian:
+                      </span>
+                      <div
+                        role="tablist"
+                        aria-label={`Pilih varian generasi ${selectedBike.name}`}
+                        className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 lg:max-w-[540px]"
                       >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Motorcycle Thumbnail Grid */}
-              <div className="p-4 sm:p-5">
-                {filteredBikes.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-zinc-200 py-6 text-center text-xs text-zinc-500">
-                    Motor &ldquo;{bikeSearch}&rdquo; tidak ditemukan. Coba kata kunci lain atau pilih kategori &ldquo;Semua&rdquo;.
-                  </div>
-                ) : (
-                  <div className="grid max-h-[245px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
-                    {filteredBikes.map((bike) => {
-                      const isActive = selectedBike.id === bike.id;
-                      const thumbSrc =
-                        bike.generations[0].visual.beforeImage ??
-                        bike.generations[0].visual.baseImage;
-                      return (
-                        <button
-                          key={bike.id}
-                          type="button"
-                          onClick={() => handleSelectBike(bike)}
-                          aria-pressed={isActive}
-                          className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 ${
-                            isActive
-                              ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm ring-1 ring-zinc-950'
-                              : 'border-zinc-200/90 bg-white text-zinc-900 hover:border-zinc-400 hover:shadow-2xs'
-                          }`}
-                        >
-                          <div className="aspect-[3/2] w-full overflow-hidden bg-white">
-                            <img
-                              src={thumbSrc}
-                              alt={bike.name}
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                            />
-                          </div>
-                          <div className="px-2.5 py-1.5">
-                            <p className="truncate text-xs font-semibold">
-                              {bike.shortName}
-                            </p>
-                            <p
-                              className={`truncate text-[11px] ${
-                                isActive ? 'text-zinc-300' : 'text-zinc-500'
+                        {selectedBike.generations.map((gen) => {
+                          const isGenActive = selectedGeneration.id === gen.id;
+                          return (
+                            <button
+                              key={gen.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={isGenActive}
+                              onClick={() => setSelectedGeneration(gen)}
+                              className={`inline-flex min-h-[32px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                                isGenActive
+                                  ? 'border-zinc-950 bg-zinc-950 text-white shadow-2xs'
+                                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white hover:text-zinc-950'
                               }`}
                             >
-                              {bike.brand} · {bike.generations.length} Gen
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Grouped Years / Generation Bar for Selected Motorcycle */}
-                <div className="mt-4 flex flex-col gap-2.5 border-t border-zinc-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800 shrink-0">
-                    <Calendar className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                    <span>Pilih Tahun / Generasi {selectedBike.shortName}:</span>
-                  </div>
-
-                  <div
-                    role="tablist"
-                    aria-label={`Pilih tahun generasi ${selectedBike.name}`}
-                    className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:pb-0"
-                  >
-                    {selectedBike.generations.map((gen) => {
-                      const isGenActive = selectedGeneration.id === gen.id;
-                      return (
-                        <button
-                          key={gen.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isGenActive}
-                          onClick={() => setSelectedGeneration(gen)}
-                          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-all ${
-                            isGenActive
-                              ? 'border-zinc-950 bg-zinc-950 text-white shadow-2xs'
-                              : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white hover:text-zinc-950'
-                          }`}
-                        >
-                          <span>{gen.label}</span>
-                          <span
-                            className={`font-mono text-[11px] ${
-                              isGenActive ? 'text-zinc-300' : 'text-zinc-500'
-                            }`}
-                          >
-                            ({gen.years})
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                              <span>{gen.label}</span>
+                              <span
+                                className={`font-mono text-[10px] ${
+                                  isGenActive ? 'text-zinc-300' : 'text-zinc-500'
+                                }`}
+                              >
+                                ({gen.years})
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
+            ) : (
+              /* Expanded Full Garage Selector Panel */
+              <div className="mb-6 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm">
+                <div className="flex flex-col justify-between gap-3 bg-zinc-950 px-4 py-4 text-white sm:px-6 lg:flex-row lg:items-center">
+                  <div className="flex items-start justify-between gap-3 lg:block">
+                    <div>
+                      <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-400">
+                        <span>{BIKE_MODELS.length} Model Motor Indonesia</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{totalGenerations} Varian / Tahun</span>
+                      </div>
+                      <h2 className="mt-0.5 font-display text-base font-bold tracking-tight text-white sm:text-lg">
+                        Pilih Motor — Langsung Masuk Simulasi Warna
+                      </h2>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsBikePickerOpen(false)}
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap lg:hidden"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Simulasi
+                    </button>
+                  </div>
+
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+                    {/* Search Motor (16px on mobile prevents iOS Safari zoom) */}
+                    <div className="relative w-full sm:w-60">
+                      <Search
+                        className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={bikeSearch}
+                        onChange={(e) => setBikeSearch(e.target.value)}
+                        placeholder="Cari Vario KZR, RX-King, KLX, Win..."
+                        aria-label="Cari nama atau tahun motor"
+                        className="h-[40px] w-full rounded-lg border border-white/15 bg-white/10 pr-3 pl-8 text-base text-white placeholder:text-zinc-400 focus:border-white/40 focus:bg-white/15 focus:outline-none sm:h-[36px] sm:text-xs"
+                      />
+                    </div>
+
+                    {/* Category Tabs */}
+                    <div
+                      role="tablist"
+                      aria-label="Filter kategori motor"
+                      className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl bg-white/10 p-1 sm:inline-flex sm:flex-wrap"
+                    >
+                      {BIKE_CATEGORIES.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          role="tab"
+                          aria-selected={bikeCategory === cat}
+                          onClick={() => setBikeCategory(cat)}
+                          className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                            bikeCategory === cat
+                              ? 'bg-white text-zinc-950 shadow-xs'
+                              : 'text-zinc-300 hover:text-white'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsBikePickerOpen(false)}
+                      className="hidden min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap lg:inline-flex"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Kembali ke Simulasi
+                    </button>
+                  </div>
+                </div>
+
+                {/* Full Motorcycle Thumbnail Grid */}
+                <div className="p-4 sm:p-5">
+                  {filteredBikes.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-zinc-200 py-8 text-center text-xs text-zinc-500">
+                      Motor &ldquo;{bikeSearch}&rdquo; tidak ditemukan. Coba kata kunci lain seperti Vario KZR, RX-King, Ninja R, Supra Fit, KLX, atau pilih kategori &ldquo;Semua&rdquo;.
+                    </div>
+                  ) : (
+                    <div className="grid max-h-[58vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7">
+                      {filteredBikes.map((bike) => {
+                        const isActive = selectedBike.id === bike.id;
+                        const thumbSrc =
+                          bike.generations[0].visual.beforeImage ??
+                          bike.generations[0].visual.baseImage;
+                        return (
+                          <button
+                            key={bike.id}
+                            type="button"
+                            onClick={() => handleSelectBike(bike)}
+                            aria-pressed={isActive}
+                            className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 ${
+                              isActive
+                                ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm ring-1 ring-zinc-950'
+                                : 'border-zinc-200/90 bg-white text-zinc-900 hover:border-zinc-400 hover:shadow-2xs'
+                            }`}
+                          >
+                            <div className="aspect-[3/2] w-full overflow-hidden bg-white">
+                              <img
+                                src={thumbSrc}
+                                alt={bike.name}
+                                referrerPolicy="no-referrer"
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                              />
+                            </div>
+                            <div className="px-2.5 py-2">
+                              <p className="truncate text-xs font-semibold">
+                                {bike.shortName}
+                              </p>
+                              <p
+                                className={`truncate text-[11px] ${
+                                  isActive ? 'text-zinc-300' : 'text-zinc-500'
+                                }`}
+                              >
+                                {bike.brand} · {bike.generations.length} Varian
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Step 2: Main 12-Column Studio Stage + Dual Body & Rim Customizer */}
+            {!isBikePickerOpen && (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               {/* Left 7 Columns: Super HD Studio Viewer */}
               <div className="lg:col-span-7 lg:sticky lg:top-24">
@@ -1041,6 +1123,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
 
@@ -1172,10 +1255,10 @@ export default function App() {
         </section>
       </main>
 
-      {/* Footer with Equal-Size Main Circular Logo + Made in Indonesia Side by Side */}
+      {/* Footer with Equal-Size Main Circular Logo + Center Engineer Credit + Social Links */}
       <footer className="border-t border-zinc-200/80 bg-white pt-10 pb-24 lg:pb-10">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3.5">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
+          <div className="flex items-center justify-center gap-3.5 lg:justify-start">
             <div className="flex items-center gap-2 shrink-0">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200">
                 <img
@@ -1205,7 +1288,24 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
+          {/* Center: Engineer / Developer Credit */}
+          <div className="flex flex-col items-center border-y border-zinc-100 py-3.5 text-center lg:border-y-0 lg:border-x lg:border-zinc-200/80 lg:px-8 lg:py-0.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+              More Further
+            </p>
+            <p className="mt-0.5 font-display text-sm font-bold text-zinc-950">
+              <span className="font-medium text-zinc-500">Engineer · </span>
+              Wandi Maulana
+            </p>
+            <a
+              href="mailto:wandi@pts.sc"
+              className="mt-0.5 font-mono text-xs text-zinc-600 transition-colors hover:text-zinc-950 hover:underline underline-offset-4"
+            >
+              wandi@pts.sc
+            </a>
+          </div>
+
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-end">
             <div className="text-center sm:text-right">
               <p className="text-xs font-semibold text-zinc-900">
                 Made in Indonesia
