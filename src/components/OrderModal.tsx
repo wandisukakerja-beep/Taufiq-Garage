@@ -5,7 +5,6 @@ import {
   Camera,
   ArrowLeft,
   ShoppingBag,
-  Sparkles,
   User,
   MapPin,
   FileText,
@@ -143,7 +142,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     return RIM_COLORS.find((c) => c.id === rimColorId) ?? RIM_COLORS[0];
   }, [rimColorId, initialRimColor]);
 
-  // Visual preview matches selected package (e.g. if only rim, show original body; if only body, show black OEM rim)
+  // Visual preview matches selected package
   const previewBodyColor =
     pkg === 'velg' ? BODY_COLORS[0] : selectedBodyColor;
   const previewBodyFinish = pkg === 'velg' ? 'gloss' : bodyFinish;
@@ -225,7 +224,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       `• Estimasi Biaya: *${estimatedPriceLabel}*`,
       ...(notes.trim() ? [`• Catatan Tambahan: ${notes.trim()}`] : []),
       ``,
-      `Saya juga sudah screenshot bukti order & hasil simulasinya. Mohon info jadwal pengerjaan ya Mas Taufiq!`,
+      `Saya juga sudah screenshot bukti order & hasil simulasinya. Mohon info jadwal pengerjaan ya Mas Taufiq.`,
     ];
     return lines.join('\n');
   };
@@ -247,20 +246,20 @@ export const OrderModal: React.FC<OrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/70 p-3 sm:p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1917]/65 p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="order-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+        className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200/80 bg-zinc-950 px-5 py-4 text-white sm:px-6">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#161513] px-6 py-4 text-[#EFE9DE]">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white">
               <img
                 src={BACKYARD_LOGO_SRC}
                 alt="Logo Backyard Garage"
@@ -271,13 +270,13 @@ export const OrderModal: React.FC<OrderModalProps> = ({
             <div className="min-w-0">
               <h2
                 id="order-modal-title"
-                className="truncate font-display text-base font-bold tracking-tight text-white"
+                className="truncate font-display text-base font-medium text-[#EFE9DE]"
               >
                 {step === 'form'
                   ? 'Order Repaint · BACKYARD GARAGE'
                   : 'Order Dikonfirmasi · Screenshot Bukti Ini'}
               </h2>
-              <p className="truncate font-mono text-[11px] text-zinc-300">
+              <p className="truncate font-mono text-xs text-[#AAA398]">
                 by Taufiq · #BACKGROUNDPINKWORKS
               </p>
             </div>
@@ -287,9 +286,9 @@ export const OrderModal: React.FC<OrderModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup jendela order"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#AAA398] transition-colors duration-150 hover:bg-white/10 hover:text-[#EFE9DE]"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
@@ -299,10 +298,10 @@ export const OrderModal: React.FC<OrderModalProps> = ({
             onSubmit={handleConfirmOrder}
             className="flex flex-1 flex-col overflow-hidden"
           >
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-              {/* Live Preview Card */}
-              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-zinc-200/90 bg-zinc-50/70 p-3.5 sm:grid-cols-[200px_1fr] sm:items-center">
-                <div className="aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+            <div className="flex-1 space-y-5 overflow-y-auto p-6">
+              {/* Live Preview Summary */}
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)] p-4 sm:grid-cols-[200px_1fr] sm:items-center">
+                <div className="aspect-[3/2] w-full overflow-hidden rounded-lg border border-[var(--hairline)] bg-white">
                   <img
                     src={previewSrc}
                     alt={`Preview order ${selectedBike.name}`}
@@ -311,16 +310,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                    Preview Pesanan Anda
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    Preview pesanan
                   </p>
-                  <p className="mt-0.5 truncate text-base font-semibold text-zinc-950">
+                  <p className="mt-1 truncate text-base font-medium text-[var(--ink-primary)]">
                     {selectedBike.name}
                   </p>
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-[var(--ink-secondary)] tabular-nums">
                     {selectedGen.label} ({selectedGen.years}) · {selectedGen.rimSize}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-zinc-700">
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[var(--ink-secondary)]">
                     {pkg !== 'velg' && (
                       <span className="inline-flex items-center gap-1.5">
                         <span
@@ -340,7 +339,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 font-mono text-xs font-semibold text-zinc-950">
+                  <p className="mt-2 font-mono text-xs font-medium tabular-nums text-[var(--ink-primary)]">
                     Estimasi: {estimatedPriceLabel}
                   </p>
                 </div>
@@ -348,8 +347,8 @@ export const OrderModal: React.FC<OrderModalProps> = ({
 
               {/* Package Selector */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-900">
-                  1. Pilih Paket Repaint
+                <label className="block text-xs font-medium text-[var(--ink-primary)]">
+                  Paket repaint
                 </label>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {(
@@ -376,16 +375,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       type="button"
                       onClick={() => setPkg(opt.id)}
                       aria-pressed={pkg === opt.id}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                      className={`rounded-lg border px-4 py-3 text-left transition-colors duration-150 ${
                         pkg === opt.id
-                          ? 'border-zinc-950 bg-zinc-950 text-white shadow-xs'
-                          : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400'
+                          ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[#FDFCFA]'
+                          : 'border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--hairline-strong)]'
                       }`}
                     >
-                      <p className="text-xs font-semibold">{opt.title}</p>
+                      <p className="text-xs font-medium">{opt.title}</p>
                       <p
-                        className={`mt-0.5 text-[11px] ${
-                          pkg === opt.id ? 'text-zinc-300' : 'text-zinc-500'
+                        className={`mt-1 text-xs ${
+                          pkg === opt.id ? 'text-[#AAA398]' : 'text-[var(--ink-muted)]'
                         }`}
                       >
                         {opt.desc}
@@ -396,19 +395,19 @@ export const OrderModal: React.FC<OrderModalProps> = ({
               </div>
 
               {/* Motor & Generation Selector */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="order-bike"
-                    className="block text-xs font-semibold text-zinc-900"
+                    className="block text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    2. Jenis Motor
+                    Jenis motor
                   </label>
                   <select
                     id="order-bike"
                     value={selectedBike.id}
                     onChange={(e) => handleBikeChange(e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
+                    className="mt-2 h-10 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-page)] px-3 text-base font-medium text-[var(--ink-primary)] transition-colors duration-150 focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-xs"
                   >
                     {BIKE_MODELS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -421,15 +420,15 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 <div>
                   <label
                     htmlFor="order-gen"
-                    className="block text-xs font-semibold text-zinc-900"
+                    className="block text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    3. Tahun / Generasi Motor
+                    Tahun atau generasi
                   </label>
                   <select
                     id="order-gen"
                     value={selectedGen.id}
                     onChange={(e) => setGenId(e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base font-medium text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
+                    className="mt-2 h-10 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-page)] px-3 text-base font-medium text-[var(--ink-primary)] transition-colors duration-150 focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-xs"
                   >
                     {selectedBike.generations.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -441,20 +440,20 @@ export const OrderModal: React.FC<OrderModalProps> = ({
               </div>
 
               {/* Colors Selection */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {pkg !== 'velg' && (
-                  <div className="space-y-2 rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5">
+                  <div className="space-y-2 rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)] p-4">
                     <label
                       htmlFor="order-body-color"
-                      className="block text-xs font-semibold text-zinc-900"
+                      className="block text-xs font-medium text-[var(--ink-primary)]"
                     >
-                      Warna Body Motor
+                      Warna body motor
                     </label>
                     <select
                       id="order-body-color"
                       value={selectedBodyColor.id}
                       onChange={(e) => setBodyColorId(e.target.value)}
-                      className="h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none"
                     >
                       {initialBodyColor.id.startsWith('custom-body-') && (
                         <option value={initialBodyColor.id}>
@@ -467,16 +466,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <div className="flex gap-1 pt-0.5">
+                    <div className="flex gap-1">
                       {(['gloss', 'satin', 'doff'] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => setBodyFinish(m)}
-                          className={`flex-1 rounded-md py-1.5 text-[11px] font-medium transition-colors ${
+                          className={`h-8 flex-1 rounded-lg text-xs font-medium transition-colors duration-150 ${
                             bodyFinish === m
-                              ? 'bg-zinc-950 text-white'
-                              : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-zinc-950'
+                              ? 'bg-[var(--ink-primary)] text-[#FDFCFA]'
+                              : 'border border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
                           {finishLabelOf(m)}
@@ -487,18 +486,18 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 )}
 
                 {pkg !== 'body' && (
-                  <div className="space-y-2 rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5">
+                  <div className="space-y-2 rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)] p-4">
                     <label
                       htmlFor="order-rim-color"
-                      className="block text-xs font-semibold text-zinc-900"
+                      className="block text-xs font-medium text-[var(--ink-primary)]"
                     >
-                      Warna Velg
+                      Warna velg
                     </label>
                     <select
                       id="order-rim-color"
                       value={selectedRimColor.id}
                       onChange={(e) => setRimColorId(e.target.value)}
-                      className="h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none"
                     >
                       {initialRimColor.id.startsWith('custom-rim-') && (
                         <option value={initialRimColor.id}>
@@ -511,16 +510,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <div className="flex gap-1 pt-0.5">
+                    <div className="flex gap-1">
                       {(['gloss', 'satin', 'doff'] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => setRimFinish(m)}
-                          className={`flex-1 rounded-md py-1.5 text-[11px] font-medium transition-colors ${
+                          className={`h-8 flex-1 rounded-lg text-xs font-medium transition-colors duration-150 ${
                             rimFinish === m
-                              ? 'bg-zinc-950 text-white'
-                              : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-zinc-950'
+                              ? 'bg-[var(--ink-primary)] text-[#FDFCFA]'
+                              : 'border border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
                           {finishLabelOf(m)}
@@ -532,14 +531,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
               </div>
 
               {/* Customer Info */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="order-customer-name"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900"
+                    className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    <User className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                    Nama Pemesan <span className="text-red-600">*</span>
+                    <User className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+                    <span>
+                      Nama pemesan <span className="text-[#DC2626]">*</span>
+                    </span>
                   </label>
                   <input
                     id="order-customer-name"
@@ -550,16 +551,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       setCustomerName(e.target.value);
                       if (nameError) setNameError(false);
                     }}
-                    placeholder="Contoh: Reza Pratama"
-                    className={`mt-1.5 h-11 w-full rounded-xl border bg-zinc-50 px-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:bg-white focus:outline-none sm:h-10 sm:text-xs ${
+                    placeholder="Reza Pratama"
+                    className={`mt-2 h-10 w-full rounded-lg border bg-[var(--bg-page)] px-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-xs ${
                       nameError
-                        ? 'border-red-500 ring-1 ring-red-500'
-                        : 'border-zinc-200 focus:border-zinc-950'
+                        ? 'border-[#DC2626] ring-1 ring-[#DC2626]'
+                        : 'border-[var(--hairline)] focus:border-[var(--ink-primary)]'
                     }`}
                   />
                   {nameError && (
-                    <p className="mt-1 text-[11px] text-red-600">
-                      Mohon isi nama pemesan terlebih dahulu.
+                    <p className="mt-1 text-xs text-[#DC2626]">
+                      Isi nama pemesan terlebih dahulu
                     </p>
                   )}
                 </div>
@@ -567,18 +568,18 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 <div>
                   <label
                     htmlFor="order-customer-city"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900"
+                    className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    <MapPin className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                    Kota / Domisili (Opsional)
+                    <MapPin className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Kota / domisili (opsional)</span>
                   </label>
                   <input
                     id="order-customer-city"
                     type="text"
                     value={customerCity}
                     onChange={(e) => setCustomerCity(e.target.value)}
-                    placeholder="Contoh: Bandung / Jakarta"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:h-10 sm:text-xs"
+                    placeholder="Bandung atau Jakarta"
+                    className="mt-2 h-10 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-page)] px-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-xs"
                   />
                 </div>
               </div>
@@ -586,27 +587,27 @@ export const OrderModal: React.FC<OrderModalProps> = ({
               <div>
                 <label
                   htmlFor="order-notes"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900"
+                  className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]"
                 >
-                  <FileText className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                  Catatan Tambahan (Opsional)
+                  <FileText className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Catatan tambahan (opsional)</span>
                 </label>
                 <textarea
                   id="order-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Contoh: Mau sekalian cat kaliper rem, rencana antar motor hari Sabtu..."
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-base text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:text-xs"
+                  placeholder="Sekalian cat kaliper rem, rencana antar motor hari Sabtu"
+                  className="mt-2 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-page)] p-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-xs"
                 />
               </div>
             </div>
 
             {/* Footer Actions */}
-            <div className="flex items-center justify-between gap-3 border-t border-zinc-200/80 bg-zinc-50 px-5 py-4 sm:px-6">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] bg-[var(--bg-page)] px-6 py-4">
               <div>
-                <p className="text-[11px] text-zinc-500">Estimasi Biaya</p>
-                <p className="font-mono text-xs font-semibold text-zinc-950 sm:text-sm">
+                <p className="text-xs text-[var(--ink-muted)]">Estimasi biaya</p>
+                <p className="font-mono text-xs font-medium tabular-nums text-[var(--ink-primary)] sm:text-sm">
                   {estimatedPriceLabel}
                 </p>
               </div>
@@ -615,15 +616,15 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[42px] rounded-xl px-4 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 whitespace-nowrap"
+                  className="h-10 rounded-lg px-4 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] whitespace-nowrap"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap"
                 >
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                  <ShoppingBag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   Konfirmasi Order
                 </button>
               </div>
@@ -632,41 +633,42 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         ) : (
           /* STEP 2: CONFIRMED POP-UP WITH TAUFIQ MUHAMMAD CIRCULAR PHOTO & WHATSAPP LINK */
           <div className="flex flex-1 flex-col overflow-hidden">
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+            <div className="flex-1 space-y-5 overflow-y-auto p-6">
               {/* Screenshot Instruction Banner */}
-              <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-950">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
-                  <Camera className="h-4 w-4" aria-hidden="true" />
+              <div className="flex items-start gap-3 rounded-xl border border-[#16A34A]/25 bg-[#16A34A]/8 p-4 text-[var(--ink-primary)]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#16A34A] text-white">
+                  <Camera className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold sm:text-sm">
-                    Silakan hubungi WhatsApp Taufiq Muhammad dan screenshot order ini!
+                  <p className="text-xs font-medium sm:text-sm">
+                    Hubungi WhatsApp Taufiq Muhammad dan screenshot kartu order ini
                   </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-emerald-800">
-                    Kirimkan screenshot kartu order di bawah ke WhatsApp Taufiq agar jadwal pengecatan dan warna yang dipilih langsung diproses sesuai simulasi.
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Kirimkan screenshot bukti order di bawah ke WhatsApp Taufiq agar jadwal pengecatan dan kombinasi warna yang dipilih diproses sesuai simulasi.
                   </p>
                 </div>
               </div>
 
               {/* Screenshot-Ready Order Summary Ticket */}
-              <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-4 py-3">
+              <div className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--bg-surface)]">
+                <div className="flex items-center justify-between border-b border-[var(--hairline)] bg-[var(--bg-page)] px-4 py-3">
                   <div className="flex items-center gap-2">
                     <CheckCircle2
-                      className="h-4 w-4 text-emerald-600"
+                      className="h-4 w-4 text-[#16A34A]"
+                      strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-semibold text-zinc-950">
-                      BUKTI ORDER REPAINT
+                    <span className="text-xs font-medium text-[var(--ink-primary)]">
+                      Bukti order repaint
                     </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-zinc-900">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--ink-primary)]">
                     {orderCode}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[195px_1fr] sm:items-center">
-                  <div className="aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[196px_1fr] sm:items-center">
+                  <div className="aspect-[3/2] w-full overflow-hidden rounded-lg border border-[var(--hairline)] bg-white">
                     <img
                       src={previewSrc}
                       alt={`Hasil simulasi order ${selectedBike.name}`}
@@ -675,36 +677,36 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     />
                   </div>
 
-                  <dl className="space-y-1.5 text-xs">
+                  <dl className="space-y-2 text-xs">
                     <div className="flex justify-between gap-3">
-                      <dt className="text-zinc-500">Pemesan</dt>
-                      <dd className="text-right font-semibold text-zinc-950">
+                      <dt className="text-[var(--ink-muted)]">Pemesan</dt>
+                      <dd className="text-right font-medium text-[var(--ink-primary)]">
                         {customerName.trim()}
                         {customerCity.trim() ? ` (${customerCity.trim()})` : ''}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-zinc-500">Motor</dt>
-                      <dd className="text-right font-semibold text-zinc-950">
+                      <dt className="text-[var(--ink-muted)]">Motor</dt>
+                      <dd className="text-right font-medium text-[var(--ink-primary)]">
                         {selectedBike.name}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-zinc-500">Tahun / Gen</dt>
-                      <dd className="text-right font-medium text-zinc-800">
+                      <dt className="text-[var(--ink-muted)]">Tahun / Gen</dt>
+                      <dd className="text-right tabular-nums text-[var(--ink-secondary)]">
                         {selectedGen.label} ({selectedGen.years})
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-zinc-500">Paket</dt>
-                      <dd className="text-right font-medium text-zinc-900">
+                      <dt className="text-[var(--ink-muted)]">Paket</dt>
+                      <dd className="text-right text-[var(--ink-primary)]">
                         {packageLabel}
                       </dd>
                     </div>
                     {pkg !== 'velg' && (
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-zinc-500">Warna Body</dt>
-                        <dd className="inline-flex items-center gap-1.5 text-right font-semibold text-zinc-950">
+                        <dt className="text-[var(--ink-muted)]">Warna Body</dt>
+                        <dd className="inline-flex items-center gap-1.5 text-right font-medium text-[var(--ink-primary)]">
                           <span
                             className="h-3 w-3 rounded-full ring-1 ring-black/15"
                             style={{ background: selectedBodyColor.swatchGradient }}
@@ -715,8 +717,8 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     )}
                     {pkg !== 'body' && (
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-zinc-500">Warna Velg</dt>
-                        <dd className="inline-flex items-center gap-1.5 text-right font-semibold text-zinc-950">
+                        <dt className="text-[var(--ink-muted)]">Warna Velg</dt>
+                        <dd className="inline-flex items-center gap-1.5 text-right font-medium text-[var(--ink-primary)]">
                           <span
                             className="h-3 w-3 rounded-full ring-1 ring-black/15"
                             style={{ background: selectedRimColor.swatchGradient }}
@@ -725,16 +727,16 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between gap-3 border-t border-zinc-100 pt-1.5">
-                      <dt className="text-zinc-500">Estimasi</dt>
-                      <dd className="text-right font-mono font-semibold text-zinc-950">
+                    <div className="flex justify-between gap-3 border-t border-[var(--hairline)] pt-2">
+                      <dt className="text-[var(--ink-muted)]">Estimasi</dt>
+                      <dd className="text-right font-mono font-medium tabular-nums text-[var(--ink-primary)]">
                         {estimatedPriceLabel}
                       </dd>
                     </div>
                     {notes.trim() && (
-                      <div className="flex justify-between gap-3 pt-0.5">
-                        <dt className="text-zinc-500">Catatan</dt>
-                        <dd className="text-right text-zinc-700">{notes.trim()}</dd>
+                      <div className="flex justify-between gap-3 pt-1">
+                        <dt className="text-[var(--ink-muted)]">Catatan</dt>
+                        <dd className="text-right text-[var(--ink-secondary)]">{notes.trim()}</dd>
                       </div>
                     )}
                   </dl>
@@ -742,17 +744,17 @@ export const OrderModal: React.FC<OrderModalProps> = ({
               </div>
 
               {/* Taufiq Muhammad Direct WhatsApp Card with Circular Face Photo */}
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-950 p-5 text-white sm:flex-row sm:justify-between">
-                <div className="flex flex-col items-center gap-3.5 text-center sm:flex-row sm:text-left">
+              <div className="flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-[#161513] p-5 text-[#EFE9DE] sm:flex-row sm:justify-between">
+                <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
                   <div className="relative shrink-0">
                     <img
                       src={TAUFIQ_PHOTO_SRC}
-                      alt="Taufiq Muhammad — Owner BACKYARD GARAGE"
+                      alt="Taufiq Muhammad, Owner BACKYARD GARAGE"
                       referrerPolicy="no-referrer"
-                      className="h-20 w-20 rounded-full border-2 border-emerald-400 object-cover object-top shadow-lg"
+                      className="h-20 w-20 rounded-full border border-white/25 object-cover object-top"
                     />
                     <span
-                      className="absolute -right-0.5 -bottom-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-zinc-950 bg-[#25D366] text-white shadow-xs"
+                      className="absolute -right-0.5 -bottom-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#161513] bg-[#25D366] text-[#161513]"
                       aria-hidden="true"
                     >
                       <WhatsAppIcon className="h-4 w-4" />
@@ -760,85 +762,85 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    <p className="text-xs text-[#AAA398]">
                       Owner &amp; Painter · BACKYARD GARAGE
                     </p>
-                    <p className="mt-0.5 font-display text-lg font-bold text-white">
+                    <p className="mt-0.5 font-display text-lg font-medium text-[#EFE9DE]">
                       {TAUFIQ_NAME}
                     </p>
-                    <p className="mt-0.5 font-mono text-sm font-medium tracking-wide text-emerald-400">
+                    <p className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#4CC38A]">
                       {TAUFIQ_PHONE_DISPLAY}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-400">
+                    <p className="mt-1 font-mono text-xs text-[#8A847A]">
                       #BACKGROUNDPINKWORKS
                     </p>
                   </div>
                 </div>
 
-                <div className="flex w-full flex-col items-center gap-1.5 sm:w-auto sm:items-end">
+                <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:items-end">
                   <a
                     href={buildWhatsAppHref()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-bold text-zinc-950 shadow-md transition-all hover:bg-[#20bd5a] active:scale-[0.99] sm:w-auto whitespace-nowrap shrink-0"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 text-sm font-medium text-[#161513] transition-[background-color,transform] duration-150 ease-[var(--ease-atelier)] hover:bg-[#22C35E] active:scale-[0.98] sm:w-auto whitespace-nowrap shrink-0"
                   >
                     <WhatsAppIcon className="h-5 w-5" />
                     <span>Kirim Order via WhatsApp</span>
-                    <ExternalLink className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                    <ExternalLink className="h-4 w-4 opacity-75" strokeWidth={1.5} aria-hidden="true" />
                   </a>
-                  <span className="text-[11px] text-zinc-400">
-                    Template chat otomatis terisi sesuai form checkout
+                  <span className="text-xs text-[#8A847A]">
+                    Template chat otomatis terisi sesuai form
                   </span>
                 </div>
               </div>
 
               {/* Auto-Filled WhatsApp Message Preview */}
-              <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-3.5">
+              <div className="rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-zinc-700">
-                    Preview Template Pesan WhatsApp Otomatis
+                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                    Preview template pesan WhatsApp
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyTemplate}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
                   >
                     {copiedTemplate ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#16A34A]" strokeWidth={1.5} aria-hidden="true" />
                         Tersalin
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         Salin Template
                       </>
                     )}
                   </button>
                 </div>
-                <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg border border-zinc-200/80 bg-white p-2.5 font-mono text-[11px] leading-relaxed text-zinc-700">
+                <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--hairline)] bg-[var(--bg-surface)] p-3 font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {buildWhatsAppMessage()}
                 </pre>
               </div>
             </div>
 
             {/* Bottom Actions */}
-            <div className="flex items-center justify-between gap-3 border-t border-zinc-200/80 bg-zinc-50 px-5 py-3.5 sm:px-6">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] bg-[var(--bg-page)] px-6 py-4">
               <button
                 type="button"
                 onClick={() => setStep('form')}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 whitespace-nowrap"
+                className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] whitespace-nowrap"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Ubah Pesanan
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--ink-primary)] px-4 text-xs font-medium text-[#FDFCFA] transition-colors duration-150 hover:bg-[#2C2A27] whitespace-nowrap"
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Selesai
               </button>
             </div>

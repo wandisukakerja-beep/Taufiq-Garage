@@ -69,19 +69,19 @@ export const SpecModal: React.FC<SpecModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1917]/65 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="spec-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--hairline)] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--hairline)] bg-white">
               <img
                 src={BACKYARD_LOGO_SRC}
                 alt="Logo Backyard Garage"
@@ -90,10 +90,10 @@ export const SpecModal: React.FC<SpecModalProps> = ({
               />
             </div>
             <div>
-              <h3 id="spec-modal-title" className="text-base font-semibold text-zinc-950">
+              <h3 id="spec-modal-title" className="text-base font-medium text-[var(--ink-primary)]">
                 Catatan Bengkel · BACKYARD GARAGE
               </h3>
-              <p className="text-xs text-zinc-500">
+              <p className="font-mono text-xs text-[var(--ink-muted)]">
                 by Taufiq · #BACKGROUNDPINKWORKS
               </p>
             </div>
@@ -102,28 +102,28 @@ export const SpecModal: React.FC<SpecModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup jendela"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         <div className="max-h-[65vh] overflow-y-auto px-6 py-5">
-          <div className="space-y-3">
+          <div className="divide-y divide-[var(--hairline)] rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)]">
             {listToExport.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-4 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5"
+                className="flex items-center gap-4 p-4"
               >
-                <div className="relative flex h-11 w-14 shrink-0 items-center">
+                <div className="relative flex h-10 w-14 shrink-0 items-center">
                   <span
-                    className="h-9 w-9 rounded-full ring-2 ring-white shadow-xs"
+                    className="h-9 w-9 rounded-full ring-2 ring-[var(--bg-surface)]"
                     style={{ background: item.bodyColor.swatchGradient }}
                     title={`Body: ${item.bodyColor.name}`}
                     aria-hidden="true"
                   />
                   <span
-                    className="-ml-3.5 h-9 w-9 rounded-full ring-2 ring-white shadow-xs"
+                    className="-ml-3 h-9 w-9 rounded-full ring-2 ring-[var(--bg-surface)]"
                     style={{ background: item.rimColor.swatchGradient }}
                     title={`Velg: ${item.rimColor.name}`}
                     aria-hidden="true"
@@ -137,7 +137,7 @@ export const SpecModal: React.FC<SpecModalProps> = ({
                         onLoadBuild(item);
                         onClose();
                       }}
-                      className="truncate text-left text-sm font-semibold text-zinc-950 hover:underline"
+                      className="truncate text-left text-sm font-medium text-[var(--ink-primary)] tabular-nums hover:underline"
                     >
                       {item.bike.name} · {item.generation.years}
                     </button>
@@ -146,26 +146,26 @@ export const SpecModal: React.FC<SpecModalProps> = ({
                         type="button"
                         onClick={() => onRemoveBuild(item.id)}
                         aria-label={`Hapus ${item.bike.shortName} dari catatan`}
-                        className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
                       >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                     {item.generation.label} · Body{' '}
-                    <strong className="font-medium text-zinc-900">
+                    <span className="font-medium text-[var(--ink-primary)]">
                       {item.bodyColor.shortName}
-                    </strong>{' '}
+                    </span>{' '}
                     ({finishName(item.bodyFinish)}) · Velg{' '}
-                    <strong className="font-medium text-zinc-900">
+                    <span className="font-medium text-[var(--ink-primary)]">
                       {item.rimColor.shortName}
-                    </strong>{' '}
+                    </span>{' '}
                     ({finishName(item.rimFinish)})
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-[var(--ink-muted)] tabular-nums">
                     {item.generation.rimSize} · Velg{' '}
-                    <span className="font-mono tabular-nums">
+                    <span className="font-mono text-[var(--ink-secondary)]">
                       {item.rimColor.estimatedCost}
                     </span>
                   </p>
@@ -177,7 +177,7 @@ export const SpecModal: React.FC<SpecModalProps> = ({
           <div className="mt-5">
             <label
               htmlFor="workshop-note-preview"
-              className="block text-xs font-medium text-zinc-600"
+              className="block text-xs font-medium text-[var(--ink-secondary)]"
             >
               Teks ringkasan resep cat
             </label>
@@ -186,25 +186,25 @@ export const SpecModal: React.FC<SpecModalProps> = ({
               readOnly
               rows={8}
               value={generateWorkshopNote()}
-              className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-page)] p-3 font-mono text-xs leading-relaxed text-[var(--ink-primary)] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-zinc-100 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] px-6 py-4">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:text-zinc-950 whitespace-nowrap"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:border-[var(--hairline-strong)] whitespace-nowrap"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[#16A34A]" strokeWidth={1.5} aria-hidden="true" />
                 Tersalin
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Salin Teks
               </>
             )}
@@ -214,7 +214,7 @@ export const SpecModal: React.FC<SpecModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] rounded-lg px-3.5 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 whitespace-nowrap"
+              className="h-10 rounded-lg px-4 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)] whitespace-nowrap"
             >
               Tutup
             </button>
@@ -224,9 +224,9 @@ export const SpecModal: React.FC<SpecModalProps> = ({
                 onClose();
                 onProceedToOrder(currentBuild);
               }}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap"
             >
-              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShoppingBag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Order via WA Taufiq
             </button>
           </div>
